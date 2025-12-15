@@ -1,0 +1,1443 @@
+{% assign is_pendant = false %}
+{% for tag in product.tags %}
+  {% assign t = tag | downcase %}
+  {% if t contains 'pendant' or t contains 'necklace' %}
+    {% assign is_pendant = true %}
+  {% endif %}
+{% endfor %}
+
+<div class="customizer-wizard-wrapper {% if is_pendant %}is-pendant-layout{% else %}is-ring-layout{% endif %}" style="background-color: #F7F7F7;">
+
+  {% render 'customizer-modal-close-confirm',
+    logo: 'Are you sure?',
+    title: 'You will lose your progress.',
+    ok: "YES, I'M SURE",
+    cancel: 'KEEP IT'
+  %}
+
+  <div id="customizer-loading-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000; background: rgba(255,255,255,0.98); display: flex; justify-content: center; align-items: center; flex-direction: column;">
+    {% render 'customizer-loading-spinner' %}
+    <p style="margin-top: 15px; color: #666; font-family: sans-serif; font-size: 14px; letter-spacing: 0.5px;">Loading Options...</p>
+  </div>
+
+  <div class="customizer-wizard-left">
+    <div class="grid__item product__media-wrapper">
+      {% render 'product-media-gallery-custom', variant_images: variant_images %}
+    </div>
+  </div>
+
+  <div class="customizer-wizard-right" style="background-color: #FFF; border: 1px solid #F0F0F0">
+    {% render 'customizer-progress-drawer' %}
+    <div class="customizer-wizard-right-heading">
+      {% render 'customizer-heading-product', label: product.title %}
+    </div>
+
+    {% comment %}
+    ====================================================================
+    OPTION 1: RING LAYOUT (8 STEPS)
+    ====================================================================
+    {% endcomment %}
+    {% unless is_pendant %}
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="1">
+        {% render 'customizer-heading-option', label: 'Metal', currentStep: 1, wholeStep: 8 %}
+        {% render 'customizer-wizard-metal-right' %}
+      </div>
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="2">
+        {% render 'customizer-heading-option', label: 'Birthstone', currentStep: 2, wholeStep: 8 %}
+        {% render 'customizer-wizard-birthstone-right' %}
+      </div>
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="3">
+        {% render 'customizer-heading-option', label: 'Top of Ring', currentStep: 3, wholeStep: 8 %}
+        <div style="overflow-y: auto; width: 100%;">
+          {% render 'customizer-top-text-right-new' %}
+         </div>
+      </div>
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="4">
+        {% render 'customizer-heading-option', label: 'Left Shank', currentStep: 4, wholeStep: 8 %}
+        {% render 'customizer-wizard-left-right' %}
+      </div>
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="5">
+        {% render 'customizer-heading-option', label: 'Right Shank', currentStep: 5, wholeStep: 8 %}
+        {% render 'customizer-wizard-right-right' %}
+      </div>
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="6">
+        {% render 'customizer-heading-option', label: 'Inside Engraving', currentStep: 6, wholeStep: 8 %}
+        {% render 'customizer-wizard-inside-right' %}
+      </div>
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="7">
+        {% render 'customizer-heading-option', label: 'Ring Size', currentStep: 7, wholeStep: 8 %}
+        <div style="overflow-y: auto; width: 100%;">
+          {% render 'customizer-wizard-size-right' %}
+        </div>
+      </div>
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="8">
+        {% render 'customizer-heading-option', label: 'Review', currentStep: 8, wholeStep: 8 %}
+        {% render 'customizer-wizard-finalize-right' %}
+      </div>
+
+      <div class="customizer-wizard-right-buttons customizer-step disabled" data-customizer-step="1">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'NEXT:', label2: 'Birthstone', isDisabled: true, id: 'customizerNextStepBtn-1' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step" data-customizer-step="2">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'NEXT:', label2: 'Top of Ring', id: 'customizerNextStepBtn-2' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step" data-customizer-step="3">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'NEXT:', label2: 'Left Shank', id: 'customizerNextStepBtn-3' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step disabled" data-customizer-step="4">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'NEXT:', label2: 'Right Shank', isDisabled: true, id: 'customizerNextStepBtn-4' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step disabled" data-customizer-step="5">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'NEXT:', label2: 'Inside Engraving', isDisabled: true, id: 'customizerNextStepBtn-5' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step disabled" data-customizer-step="6">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'NEXT:', label2: 'Ring Size', isDisabled: true, id: 'customizerNextStepBtn-6' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step" data-customizer-step="7">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'NEXT:', label2: 'Review', id: 'customizerNextStepBtn-7' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step" data-customizer-step="8">
+        {% render : 'customizer-button-primary', price: product.price, label2: 'Add to Cart', id: 'customizerNextStepBtn-8' %}
+      </div>
+    {% endunless %}
+
+    {% comment %}
+    ====================================================================
+    OPTION 2: PENDANT LAYOUT (4 STEPS)
+    ====================================================================
+    {% endcomment %}
+    {% if is_pendant %}
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="1">
+        {% render 'customizer-heading-option', label: 'Choose Metal', currentStep: 1, wholeStep: 4 %}
+        <div class="pendant-metal-list-wrapper"></div>
+      </div>
+
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="2">
+        {% render 'customizer-heading-option', label: 'Front Photo', currentStep: 2, wholeStep: 4 %}
+        <div class="customizer-input-group">
+            <div id="pendant-upload-state-empty" class="upload-state active">
+                <label class="customizer-input-label" style="margin-bottom: 12px; display:block; font-weight:600;">Edit Photo</label>
+                <div id="pendant-upload-dropzone" class="upload-dropzone">
+                    <div class="dropzone-content">
+                       <span class="dropzone-icon">☁️</span>
+                       <span class="dropzone-text">Drag & Drop or Click to Upload</span>
+                    </div>
+                    <div id="pendant-upload-container"></div> 
+                </div>
+            </div>
+            <div id="pendant-upload-state-filled" class="upload-state" style="display:none;">
+                <label class="customizer-input-label" style="margin-bottom: 12px; display:block; font-weight:600;">Photo Added</label>
+                <div class="customizer-photo-tools">
+                   <button type="button" class="photo-tool-btn" id="photo-tool-change"><span class="photo-tool-icon">📷</span> Change</button>
+                   <button type="button" class="photo-tool-btn" id="photo-tool-bw"><span class="photo-tool-icon">◐</span> B&W</button>
+                   <button type="button" class="photo-tool-btn" id="photo-tool-reset"><span class="photo-tool-icon">🗑️</span> Reset</button>
+                </div>
+                <div id="file-preview-name" style="font-size:12px; color:#666; text-align:center; margin-bottom:10px; font-weight:500;"></div>
+            </div>
+            <div class="photo-note">
+               <strong>Note:</strong> Please upload a high quality image. We will remove the background and crop specifically for the pendant shape.
+            </div>
+        </div>
+      </div>
+
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="3">
+        {% render 'customizer-heading-option', label: 'Back Engraving', currentStep: 3, wholeStep: 4 %}
+        <div class="customizer-section">
+            <label class="customizer-input-label">Select Font</label>
+            <div class="font-selector-row">
+                <button class="font-btn" data-font="Arial" title="Arial" style="font-family: Arial, sans-serif;">Arial</button>
+                <button class="font-btn" data-font="Brush Script" title="Brush Script" style="font-family: 'Brush Script MT', cursive;">Brush Script</button>
+            </div>
+        </div>
+        <div class="customizer-section">
+            <label class="customizer-input-label">Message</label>
+            <div class="customizer-input-wrapper-standard">
+                <input type="text" id="pendant-text-message" class="customizer-input-standard pendant-text-input" placeholder="Enter text (max 20)" maxlength="20">
+                <span class="customizer-char-count">0/20</span>
+            </div>
+        </div>
+      </div>
+
+      <div class="customizer-wizard-right-options customizer-step" data-customizer-step="4">
+        {% render 'customizer-heading-option', label: 'Review', currentStep: 4, wholeStep: 4 %}
+        <div id="pendant-review-layer-buttons" style="display:flex; flex-direction:row; gap:10px; margin-bottom:20px; width: 100%;">
+            <div class="customizer-selector-standard-stacked" id="review-btn-front" style="flex:1; text-align:center; cursor:pointer; padding:12px; border:1px solid #e6e6e6; border-radius:4px;">Front</div>
+            <div class="customizer-selector-standard-stacked" id="review-btn-back" style="flex:1; text-align:center; cursor:pointer; padding:12px; border:1px solid #e6e6e6; border-radius:4px;">Back</div>
+        </div>
+        <div id="pendant-review-container">
+            {% render 'customizer-wizard-finalize-right' %}
+        </div>
+      </div>
+
+      <div class="customizer-wizard-right-buttons customizer-step disabled" data-customizer-step="1">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'NEXT:', label2: 'Front Photo', isDisabled: true, id: 'customizerNextStepBtn-1' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step disabled" data-customizer-step="2">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'Confirm & Continue', label2: '', id: 'customizerNextStepBtn-2' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step" data-customizer-step="3">
+        {% render : 'customizer-button-primary', price: product.price, label1: 'NEXT:', label2: 'Review', id: 'customizerNextStepBtn-3' %}
+      </div>
+      <div class="customizer-wizard-right-buttons customizer-step" data-customizer-step="4">
+        {% render : 'customizer-button-primary', price: product.price, label2: 'Add to Cart', id: 'customizerNextStepBtn-4' %}
+      </div>
+    {% endif %}
+  </div>
+  {% render : 'customizer-wizard-inside-right-photo-design-request-modal' %}
+</div>
+
+<style>
+  /* --- GLOBAL SHARED STYLES --- */
+  .grid__item.product__media-wrapper { display: flex !important; flex-direction: column !important; justify-content: center !important; z-index: 2000}
+  .cl-canvas-container { background-color: transparent !important; }
+  .product-media-container { background-color: transparent !important; border: none !important; }
+  .grid__item.product__media-wrapper { width: 100% !important; }
+  .customizer-step { display: none; opacity: 0.5; }
+  .customizer-step.active { display: flex; opacity: 0.5; animation: fadeIn 0.4s ease forwards; }
+  .customizer-step.active.disabled { pointer-events: none; }
+  .customizer-wizard-right-buttons.disabled { pointer-events: none; opacity: 0.6; }
+  .customizer-wizard-right-buttons.disabled .customizer-button-primary { background-color: #e5e5e5 !important; cursor: not-allowed !important; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .customizer-wizard-wrapper { position: fixed; top: 0; left: 0; width: 100dvw; height: 100dvh; z-index: 9999; background: #fff; display: flex; flex-direction: row; justify-content: flex-end; align-items: flex-start; }
+  .customizer-wizard-left { flex: 1; height: 100%; position: relative; display: flex; justify-content: center; background: #F7F7F7; }
+  .customizer-wizard-right { position: relative; width: 500px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 32px; gap: 24px; border-left: 1px solid #f0f0f0; }
+  .customizer-wizard-right-heading { display: flex; flex-direction: column; align-items: flex-start; padding: 0; width: 100%; }
+  .customizer-wizard-right-options { flex: 1; flex-direction: column; align-items: flex-start; padding: 0; gap: 16px; width: 100%; overflow: hidden; }
+  .customizer-wizard-right-buttons { flex-direction: column; align-items: flex-start; padding: 0; width: 100%; cursor: pointer; }
+
+  @media screen and (max-width: 768px) {
+    .customizer-wizard-wrapper { flex-direction: column; height: 100vh; height: 100dvh; }
+    .customizer-wizard-left { flex: none; height: 45vh; height: 45dvh; width: 100%; min-height: 200px; }
+    .customizer-wizard-right { z-index: 9999; width: 100%; flex: 1; min-height: 0; padding: 0; gap: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .customizer-wizard-right-heading { display: none; }
+    .customizer-wizard-right-options { padding: 15px; gap: 16px; overflow-y: auto; flex: 1; min-height: 0; }
+    .customizer-wizard-right-buttons { padding: 0px; background: white; border-top: 1px solid #f0f0f0; position: sticky; bottom: 0; z-index: 100; }
+    .customizer-wizard-birthstone-right-wrapper .customizer-selector-stone-wrapper { min-width: 98.5px !important; }
+    .customizer-wizard-wrapper.keyboard-visible { height: 100vh !important; }
+    .customizer-wizard-wrapper.keyboard-visible .customizer-wizard-left { height: 30vh !important; min-height: 150px !important; }
+    .customizer-wizard-wrapper.keyboard-visible .customizer-wizard-right-buttons { position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important; z-index: 1000 !important; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1); }
+  }
+
+  /* RING SPECIFIC CSS */
+  .is-ring-layout .customizer-wizard-birthstone-right-wrapper .customizer-selector-stone-wrapper { border: 1px solid #e6e6e6; border-radius: 4px !important; }
+  .is-ring-layout .customizer-selector-stone-wrapper,
+  .is-ring-layout .customizer-selector-metal-wrapper {
+    box-sizing: border-box !important; display: flex !important;
+    justify-content: center !important; align-items: center !important; padding: 12px 4px !important;
+    gap: 4px !important; transition: all 0.3s ease !important;
+    cursor: pointer; overflow: hidden; border: 1px solid #e6e6e6; border-radius: 4px !important;
+  }
+  .is-ring-layout .customizer-selector-stone-wrapper { flex-direction: column; }
+  .is-ring-layout .customizer-selector-stone-wrapper:hover,
+  .is-ring-layout .customizer-selector-metal-wrapper:hover { background-color: #f7f6f2 !important; }
+  .is-ring-layout .customizer-selector-stone-image, .is-ring-layout .customizer-selector-metal-image { width: 40px; height: 40px; background-size: cover; background-position: center; background-repeat: no-repeat; }
+  .is-ring-layout .customizer-selector-stone-text { display: flex; flex-direction: column; align-items: center; padding: 0; }
+  .is-ring-layout .customizer-selector-stone-text-label { font-family: 'Neue Haas Grotesk Text Pro', sans-serif; font-style: normal; font-weight: 400; font-size: 12px; line-height: 150%; text-align: center; color: #262626; }
+  .is-ring-layout .customizer-selector-stone-text-month { font-family: 'Neue Haas Grotesk Text Pro', sans-serif; font-style: normal; font-weight: bold; font-size: 12px; line-height: 120%; text-align: center; letter-spacing: 0.02em; text-transform: uppercase; color: #262626; }
+  .is-ring-layout .customizer-selector-stone-text-price { font-family: 'Neue Haas Grotesk Text Pro', sans-serif; font-style: normal; font-weight: bold; font-size: 12px; line-height: 150%; text-align: center; color: #262626; }
+
+  /* PENDANT SPECIFIC CSS */
+  .pendant-metal-list-wrapper { display: flex; flex-direction: column; width: 100%; padding: 0; }
+  .is-pendant-layout .customizer-selector-metal-wrapper { display: flex; flex-direction: row !important; align-items: center !important; padding: 16px 0 !important; border: none !important; border-bottom: 1px solid #EEEEEE !important; cursor: pointer; width: 100%; background: transparent; height: auto !important; }
+  .is-pendant-layout .customizer-selector-metal-wrapper:last-child { border-bottom: none !important; }
+  .is-pendant-layout .customizer-selector-metal-wrapper:hover, .is-pendant-layout .customizer-selector-metal-wrapper.selected { background-color: #FAFAFA !important; }
+  .customizer-selector-standard-size-label { display: flex; align-items: center; gap: 16px; flex: 1; }
+  .customizer-selector-standard-size-label img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .customizer-selector-standard-size-label-label { font-family: 'Brother 1816', sans-serif; font-weight: 350; font-size: 11px; color: #262626; }
+  .customizer-selector-standard-size-price-price { font-size: 14px; color: #666; }
+  .customizer-photo-tools { display: flex; gap: 10px; margin-bottom: 15px; margin-top: 5px; }
+  .photo-tool-btn { flex: 1; padding: 12px; border: 1px solid #E6E6E6; background: #FFF; border-radius: 4px; cursor: pointer; font-size: 14px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: 0.2s; }
+  .photo-tool-btn:hover { background: #F9F9F9; border-color: #000; }
+  .photo-tool-btn.active { background: #333; color: #FFF; border-color: #333; }
+  .photo-tool-icon { font-size: 18px; }
+  .upload-dropzone { border: 2px dashed #E6E6E6; border-radius: 8px; padding: 40px 20px; text-align: center; background: #FAFAFA; position: relative; cursor: pointer; transition: 0.3s; width: 100%; box-sizing: border-box; }
+  .upload-dropzone:hover { border-color: #000; background: #FFF; }
+  .dropzone-icon { font-size: 24px; display: block; margin-bottom: 8px; color: #999; }
+  #pendant-upload-container { position: absolute; top:0; left:0; width:1px; height:1px; opacity:0; overflow: hidden; pointer-events: none; }
+  #pendant-upload-container input[type="file"] { width: 100% !important; height: 100% !important; cursor: pointer !important; display: block !important; }
+  #pendant-upload-container .customily-option-header, #pendant-upload-container label { display: none !important; }
+  .photo-note { margin-top: 12px; background: #F9F9F9; padding: 12px; font-size: 12px; color: #666; border-radius: 4px; line-height: 1.4; }
+  .customizer-section { margin-bottom: 24px; }
+  .customizer-input-label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #000; }
+  .font-selector-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .font-btn { flex: 1; border: 1px solid #E6E6E6; background: #FFF; padding: 15px; border-radius: 4px; cursor: pointer; min-width: 80px; font-size: 16px; text-align: center; transition: 0.2s; }
+  .font-btn:hover { border-color: #999; }
+  .font-btn.selected { border: 2px solid #000; font-weight: 600; background: #FDFDFD; }
+  .customizer-input-standard { width: 100%; padding: 14px; border: 1px solid #E6E6E6; border-radius: 4px; font-family: inherit; font-size: 16px; outline: none; color: #000; box-sizing: border-box; }
+  .customizer-input-wrapper-standard { position: relative; }
+  .customizer-char-count { position: absolute; bottom: 14px; right: 12px; font-size: 11px; color: #999; pointer-events: none; }
+  .customizer-finalize-item-wrapper { pointer-events: auto !important; opacity: 1 !important; border: 1px solid #e6e6e6; border-radius: 4px; margin-bottom: 8px; cursor: pointer; transition: 0.2s; }
+  .customizer-finalize-item-wrapper.selected-plan { border: 2px solid #000 !important; background-color: #F9F9F9 !important; }
+  .customizer-button-skip-layout { cursor: pointer; display: block; padding: 10px; width: 100%; }
+
+  
+  .customizer-wizard-finalize-right-item {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px 8px;
+    gap: 20px;
+    width: 100%;
+    border: 1px solid #E6E6E6;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .customizer-wizard-finalize-right-item:hover {
+    background-color: #F7F6F2;
+  }
+  /* .customizer-wizard-finalize-right-item.selected {
+    border: 1px solid transparent !important;
+    background-color: #F7F6F2;
+  } */
+
+  .customizer-wizard-finalize-right-item-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+  }
+
+  .customizer-wizard-finalize-right-item-text-label {
+    font-family: 'Neue Haas Grotesk Text Pro'
+    , sans-serif;
+    font-style: normal;
+    font-weight: bold !important;
+    font-size: 14px;
+    line-height: 150%;
+    text-align: center;
+    color: #262626;
+  }
+
+  .customizer-wizard-finalize-right-item-text-value {
+    font-family: 'Neue Haas Grotesk Text Pro'
+    , sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 150%;
+    color: #525252;
+  }
+
+  .customizer-wizard-finalize-right-item-control {
+    font-family: 'Neue Haas Grotesk Text Pro'
+    , sans-serif;
+    font-style: normal;
+    font-weight: bold !important;
+    font-size: 14px;
+    line-height: 150%;
+    text-align: center;
+  }
+</style>
+
+<script>
+  const product = {{ product | json }};
+  const isPendant = {{ is_pendant | json }};
+  
+  let currentStep = 1;
+  let currentOptions = {};
+  let totalActiveSteps = isPendant ? 4 : 8;
+  const STORAGE_KEY = `customizer_v13_scoped_${product.id}`; 
+  let isRestoring = true; 
+  
+  // Pendant Specifics
+  let isBWMode = false;
+  let originalFile = null; 
+  let ignoreNextChange = false;
+  const processCanvas = document.createElement('canvas');
+  const ctx = processCanvas.getContext('2d');
+
+  // PENDANT MOBILE GESTURE STATE
+  let initialPinchDistance = null;
+  let initialPinchAngle = null;
+  let currentScale = 1.0;
+  let currentRotation = 0;
+  let lastTouchX = null;
+  let lastTouchY = null;
+  const ROTATION_FACTOR = 1.0; // Responsiveness factor for rotation
+  const TRANSLATION_FACTOR = 1.0; // Responsiveness factor for panning
+  const MIN_SCALE = 0.5;
+  const MAX_SCALE = 3.0;
+
+  // Get Customily Object
+  const getCustomilyObject = () => {
+      return window.cl || window.Customily;
+  };
+
+  // Get currently selected image layer object in Customily
+  const getActiveImageLayer = (cl) => {
+      if (cl && cl.editor) {
+          // Assuming the photo is always on the first Image layer for the pendant design
+          const imageLayers = cl.editor.getLayers().filter(l => l.type === 'Image');
+          const activeLayer = imageLayers.length > 0 ? imageLayers[0] : null;
+
+          if (activeLayer) {
+              console.log('CL_DEBUG: Layer found:', activeLayer.name); // <--- LOG ADDED
+              cl.editor.selectLayer(activeLayer.name);
+              cl.editor.setControlsEnabled(false); // Disable built-in controls to prevent conflict
+          } else {
+              console.warn('CL_DEBUG: No active image layer found.'); // <--- LOG ADDED
+          }
+          return activeLayer;
+      }
+      return null;
+  };
+  // ADDED/MODIFIED END
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const nextBtns = document.querySelectorAll('[id^="customizerNextStepBtn"]');
+    const backBtns = document.querySelectorAll('[id^="customizerBackStepBtn"]');
+    const sizeSelectors = document.querySelectorAll(".customizer-selector-standard-size-wrapper");
+    const priceLabels = document.querySelectorAll(".customizer-price-label");
+
+    // ============================================================
+    // 1. HELPER FUNCTIONS
+    // ============================================================
+
+    const enableStepButton = (stepNumber) => {
+      const wrap = document.querySelector(`.customizer-wizard-right-buttons[data-customizer-step="${stepNumber}"]`);
+      const btn = document.querySelector(`#customizerNextStepBtn-${stepNumber}`);
+      if (wrap) wrap.classList.remove('disabled');
+      if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('disabled');
+          const l1 = btn.querySelector('.customizer-button-primary-label-label1');
+          const l2 = btn.querySelector('.customizer-button-primary-label-label2');
+          if (l1) l1.style.color = '#F2F0E9';
+          if (l2) l2.style.color = '#F2F0E9';
+      }
+    };
+
+    const showStep = (step) => {
+        document.querySelectorAll('.customizer-step').forEach(div => {
+            const s = parseInt(div.dataset.customizerStep);
+            div.classList.toggle('active', s === step);
+            if(s === step) {
+                const inp = div.querySelector('.customizer-input');
+                if(inp) setTimeout(()=>inp.focus(), 50);
+            }
+        });
+
+let cl = getCustomilyObject();
+
+        if (isPendant) {
+             const layers = document.querySelectorAll('[name="properties[Layer]"]');
+             const target = (step >= 3) ? 1 : 0; 
+             if(layers[target] && !layers[target].checked) layers[target].click();
+             if(step === 3 && currentOptions.metal?.type) syncEngravingColor(currentOptions.metal.type);
+
+              // Manage Customily controls based on step
+              if (cl && cl.editor) {
+                  if (step === 2) {
+                      // Always ensure the image layer is selected and controls are disabled
+                      const layer = getActiveImageLayer(cl); 
+                      if (layer) { // Only disable if layer is found
+                          cl.editor.setControlsEnabled(false);
+                      }
+                  } else {
+                      // Re-enable for other steps
+                      cl.editor.setControlsEnabled(true); 
+                  }
+              }
+        } else {
+             const active = document.querySelector('.customizer-step.active');
+             if(active) {
+                 const lbl = active.querySelector('.customizer-heading-option-heading-label');
+                 if(lbl) {
+                     const text = lbl.textContent.trim();
+                     const layerMap = { 'Left Shank': 1, 'Right Shank': 2, 'Inside Engraving': 3 };
+                     let targetLayer = layerMap[text] !== undefined ? layerMap[text] : 0;
+                     const switches = document.querySelectorAll('[name="properties[Layer]"]');
+                     if(switches[targetLayer]) switches[targetLayer].click();
+                 }
+             }
+        }
+    };
+
+    const setPriceLabel = () => {
+      if(!currentOptions.size) currentOptions["size"] = product.variants[0].option1;
+      const variant = product.variants.find(v => v.option1 == currentOptions.size);
+      let price = variant ? variant.price : 0;
+      if (currentOptions.metal) price += currentOptions.metal.price;
+      priceLabels.forEach(label => { label.innerHTML = `$${(price / 100).toFixed(2)}`; })
+    };
+
+    const validateStep = (stepNumber) => {
+      if (isPendant) {
+          if (stepNumber === 1) return currentOptions.metal && currentOptions.metal.type;
+          if (stepNumber === 2) return originalFile !== null; 
+          return true;
+      } else {
+          if (stepNumber === 1) return currentOptions.metal && currentOptions.metal.type;
+          return true;
+      }
+    };
+
+    const saveProgress = (source) => {
+      if (isRestoring) return; 
+      try {
+        let metalIdx = null;
+        if (currentOptions.metal && currentOptions.metal.index !== undefined) metalIdx = String(currentOptions.metal.index);
+        const state = {
+          step: currentStep,
+          timestamp: Date.now(),
+          options: {
+            metalIndex: metalIdx,
+            birthstone: currentOptions.birthstone || null,
+            size: currentOptions.size || null,
+            pendantMetalType: currentOptions.metal?.type || null ,
+            left: currentOptions.left || null,
+            right: currentOptions.right || null,
+            left_sub: currentOptions.left_sub || null,
+            right_sub: currentOptions.right_sub || null,
+            top: currentOptions.top || null,
+            top_sub: currentOptions.top_sub || null,
+          },
+          inputs: {}
+        };
+        document.querySelectorAll('input[type="text"], textarea').forEach(input => { if(input.id) state.inputs[input.id] = input.value; });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.error("Save Failed:", e); }
+    };
+
+    // ============================================================
+    // 2. PENDANT SPECIFIC
+    // ============================================================
+    const dataURLtoFile = (dataurl, filename) => {
+        var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+        while(n--){ u8arr[n] = bstr.charCodeAt(n); }
+        return new File([u8arr], filename, {type:mime});
+    }
+    
+    const compressImage = (file, callback) => {
+        const reader = new FileReader(); reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image(); img.src = event.target.result;
+            img.onload = () => {
+                const elem = document.createElement('canvas');
+                const width = 1000; const scaleFactor = width / img.width;
+                elem.width = width; elem.height = img.height * scaleFactor;
+                const ctx = elem.getContext('2d'); ctx.drawImage(img, 0, 0, elem.width, elem.height);
+                callback(elem.toDataURL('image/jpeg', 0.8));
+            }
+        }
+    }
+
+    const syncEngravingColor = (metalType) => {
+        if (!metalType) return;
+        const type = metalType.toLowerCase();
+        let target = type.includes('gold plated') ? 'Gold' : 'Silver';
+        const optionHeaders = document.querySelectorAll('.customily-option-title, label, .customily-option-header');
+        optionHeaders.forEach(h => {
+            if(h.innerText.toLowerCase().includes('text color')) {
+                const container = h.closest('.customily_option') || h.parentElement;
+                const items = container.querySelectorAll('div[title], div[data-value], input, option');
+                items.forEach(el => {
+                    const val = (el.getAttribute('title') || el.getAttribute('data-value') || el.value || el.innerText || "").toLowerCase();
+                    if(val.includes(target.toLowerCase())) {
+                        if(el.tagName === 'OPTION') { el.parentElement.value = el.value; el.parentElement.dispatchEvent(new Event('change', {bubbles:true})); } 
+                        else { el.click(); if(el.tagName === 'INPUT') { el.checked = true; el.dispatchEvent(new Event('change', {bubbles:true})); } }
+                    }
+                });
+            }
+        });
+    };
+
+    const injectFileToInput = (file) => {
+        let input = document.querySelector('#pendant-upload-container input[type="file"]');
+        if(!input) input = document.querySelector('input[name*="Image Upload"]');
+        if(input) {
+            const dt = new DataTransfer(); dt.items.add(file); ignoreNextChange = true; input.files = dt.files;
+            input.dispatchEvent(new Event('change', {bubbles: true})); input.dispatchEvent(new Event('input', {bubbles: true})); 
+        }
+    };
+
+    const handleFile = (file) => {
+        if(!file) return;
+        if(ignoreNextChange) { ignoreNextChange = false; return; }
+        originalFile = file; isBWMode = false; updateBWButtonState();
+        compressImage(file, (base64) => { try { localStorage.setItem(STORAGE_KEY + '_img', base64); } catch(e){} });
+        document.getElementById('pendant-upload-state-empty').style.display = 'none';
+        document.getElementById('pendant-upload-state-filled').style.display = 'block';
+        document.getElementById('file-preview-name').innerText = file.name;
+        document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="2"]').classList.remove('disabled');
+    };
+
+    const applyBWFilter = () => {
+        if(!originalFile) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                processCanvas.width = img.width; processCanvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+                const imgData = ctx.getImageData(0, 0, processCanvas.width, processCanvas.height);
+                const data = imgData.data;
+                for (let i = 0; i < data.length; i += 4) { const avg = (data[i] + data[i + 1] + data[i + 2]) / 3; data[i] = avg; data[i + 1] = avg; data[i + 2] = avg; }
+                ctx.putImageData(imgData, 0, 0);
+                processCanvas.toBlob((blob) => {
+                    const newFile = new File([blob], "bw_" + originalFile.name, { type: "image/png" });
+                    injectFileToInput(newFile); isBWMode = true; updateBWButtonState();
+                }, 'image/png');
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(originalFile);
+    };
+
+    const toggleBW = () => {
+        if(!originalFile) return;
+        if(isBWMode) { injectFileToInput(originalFile); isBWMode = false; updateBWButtonState(); } else { applyBWFilter(); }
+    };
+
+    const updateBWButtonState = () => {
+        const btn = document.getElementById('photo-tool-bw');
+        if(isBWMode) btn.classList.add('active'); else btn.classList.remove('active');
+    }
+
+    const resetUpload = () => {
+        originalFile = null; isBWMode = false; updateBWButtonState();
+        localStorage.removeItem(STORAGE_KEY + '_img');
+        const removeBtn = document.querySelector('.customily-remove-image'); if(removeBtn) removeBtn.click();
+        const emptyBase64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+        const emptyFile = dataURLtoFile(emptyBase64, "empty.png"); injectFileToInput(emptyFile);
+        let input = document.querySelector('#pendant-upload-container input[type="file"]');
+        if(!input) input = document.querySelector('input[name*="Image Upload"]'); if(input) input.value = '';
+        document.getElementById('pendant-upload-state-empty').style.display = 'block';
+        document.getElementById('pendant-upload-state-filled').style.display = 'none';
+        document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="2"]').classList.add('disabled');
+    };
+
+// ADDED START
+    // ============================================================
+    // 3. PENDANT GESTURE LOGIC (Mobile)
+    // ============================================================
+    const initPendantMobileGestures = () => {
+        if (!isPendant) return;
+        const mediaWrapper = document.querySelector('.cl-canvas-container') || document.querySelector('.grid__item.product__media-wrapper');
+        if (!mediaWrapper) return;
+        
+        let cl = getCustomilyObject();
+        if (!cl || !cl.editor) {
+            setTimeout(initPendantMobileGestures, 500);
+            return;
+        }
+        
+        mediaWrapper.addEventListener('touchstart', (e) => {
+          const layer = getActiveImageLayer(cl);
+          if (!layer || currentStep !== 2) {
+              console.log('CL_DEBUG: touchstart skipped (not Step 2 or layer missing)');
+              return;
+          }
+
+          e.preventDefault();
+          console.log(`CL_DEBUG: touchstart active, touches: ${e.touches.length}`);
+
+            if (e.touches.length === 2) {
+                initialPinchDistance = getDistance(e.touches[0], e.touches[1]);
+                initialPinchAngle = getAngle(e.touches[0], e.touches[1]);
+                currentScale = layer.scale || 1.0;
+                currentRotation = layer.rotation || 0;
+                // Reset single touch state when multi-touch starts
+                lastTouchX = null;
+                lastTouchY = null;
+
+            } 
+            if (e.touches.length === 1) {
+                // Capture starting point for pan/drag
+                lastTouchX = e.touches[0].clientX;
+                lastTouchY = e.touches[0].clientY;
+            }
+        }, { passive: false });
+
+        mediaWrapper.addEventListener('touchmove', (e) => {
+            cl = getCustomilyObject();
+            const layer = getActiveImageLayer(cl);
+            if (!layer || currentStep !== 2) return;
+
+            if (e.touches.length === 2 && initialPinchDistance !== null) {
+                e.preventDefault();
+                const newDistance = getDistance(e.touches[0], e.touches[1]);
+                const newAngle = getAngle(e.touches[0], e.touches[1]);
+
+                // 1. Zoom/Scale (Pinch)
+                const scaleChange = newDistance / initialPinchDistance;
+                let newScale = currentScale * scaleChange;
+                newScale = Math.min(Math.max(newScale, MIN_SCALE), MAX_SCALE);
+                
+                // 2. Rotate (Two-finger twist)
+                const angleDelta = newAngle - initialPinchAngle;
+                let newRotation = currentRotation + angleDelta * ROTATION_FACTOR; 
+
+                console.log('CL_DEBUG: Pinch/Rotate active.');
+                layer.scale = newScale;
+                layer.rotation = newRotation;
+                cl.editor.updateLayer(layer);
+                
+                // Update state for continuous movement
+                initialPinchDistance = newDistance;
+                initialPinchAngle = newAngle;
+                currentScale = newScale;
+                currentRotation = newRotation;
+            } else if (e.touches.length === 1) { // Check for single touch
+                e.preventDefault();
+                
+                // If lastTouchX is null, it means we are just starting the drag (or transitioning from multi-touch).
+                if (lastTouchX === null) {
+                    lastTouchX = e.touches[0].clientX;
+                    lastTouchY = e.touches[0].clientY;
+                    return; // Skip first frame of drag
+                }
+
+                // 3. Pan/Drag (Translate)
+                const deltaX = e.touches[0].clientX - lastTouchX;
+                const deltaY = e.touches[0].clientY - lastTouchY;
+                
+                if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) {
+                    console.log(`CL_DEBUG: Pan applied. Delta: ${deltaX.toFixed(1)}, ${deltaY.toFixed(1)}`);
+                }
+
+                layer.x += deltaX * TRANSLATION_FACTOR;
+                layer.y += deltaY * TRANSLATION_FACTOR;
+                cl.editor.updateLayer(layer);
+
+                lastTouchX = e.touches[0].clientX;
+                lastTouchY = e.touches[0].clientY;
+            }
+        }, { passive: false });
+        
+        mediaWrapper.addEventListener('touchend', () => {
+            console.log('CL_DEBUG: touchend: Resetting state.'); // <--- LOG ADDED
+            initialPinchDistance = null;
+            initialPinchAngle = null;
+            lastTouchX = null;
+            lastTouchY = null;
+        });
+        
+        function getDistance(t1, t2) {
+            const dx = t1.clientX - t2.clientX;
+            const dy = t1.clientY - t2.clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+        
+        function getAngle(t1, t2) {
+            const dx = t1.clientX - t2.clientX;
+            const dy = t1.clientY - t2.clientY;
+            return Math.atan2(dy, dx) * (180 / Math.PI);
+        }
+    };
+    // ============================================================
+    // 4. RING SPECIFIC FUNCTIONS 
+    // END ADDED
+
+    // ============================================================
+    // 3. RING SPECIFIC FUNCTIONS 
+    // ============================================================
+    
+    function removeStep(n) {
+       const p = document.querySelector(`.customizer-step[data-customizer-step="${n}"]`);
+       const b = document.querySelector(`.customizer-wizard-right-buttons[data-customizer-step="${n}"]`);
+       if(p) p.remove();
+       if(b) b.remove();
+    }
+
+  //  start setupImageCategory
+function setupImageCategory(side, prop) {
+    const grid = document.getElementById(`${side}-image-category`);
+    const items = document.querySelectorAll(`[name="properties[${prop}]"]`);
+
+    const backContainer = document.getElementById(`${side}-image-back`);
+    const backLabel = backContainer?.querySelector(".customizer-heading-back-text-label");
+
+    const ORIGINAL_LABEL = "Choose a Design Theme";
+
+    // if (backContainer) backContainer.style.display = "none";
+    if (backLabel) backLabel.textContent = ORIGINAL_LABEL;
+
+    if (!grid || items.length === 0) {
+        document.querySelector(`.${side}-image-feature`).style.display = 'none';
+        return;
+    }
+
+    const parentWrapper = document.createElement('div');
+    const subWrapper = document.createElement('div');
+    subWrapper.style.display = 'none';
+
+    parentWrapper.className = 'customizer-wizard-birthstone-right-grid';
+    subWrapper.className = 'customizer-wizard-birthstone-right-grid';
+
+    grid.appendChild(parentWrapper);
+    grid.appendChild(subWrapper);
+
+    const buildParentGrid = () => {
+        let html = "";
+        let selectedItem = null;
+        items.forEach((item, idx) => {
+            let img = document.querySelector(`[alt="${item._value}"]`);
+            let isSelected = item.checked && item._value ? 'selected' : '';
+            if (isSelected && !currentOptions[side]) {
+                currentOptions[side] = item._value || item.value;
+                selectedItem = idx;
+                saveProgress("Image");
+                enableStepButton(currentStep);
+            }
+            if (!img && item.tagName === "IMG") img = item;
+            if (!img && item.querySelector("img")) img = item.querySelector("img");
+
+            if (img) {
+                html += `<span class="customizer-selector-stone-wrapper">${img.outerHTML}</span>`;
+            } else {
+                html += `<span class="customizer-selector-stone-wrapper" style="padding: 10px; text-align:center;">${item._value || item.value}</span>`;
+            }
+        });
+
+        parentWrapper.innerHTML = html;
+
+        parentWrapper.childNodes.forEach((node, i) => {
+            node.addEventListener('click', () => {
+                items[i].click();
+                items.forEach((itm, idx) => {
+                  const siblingNode = parentWrapper.childNodes[idx];
+                  siblingNode.classList.remove('selected');
+                });
+                if (i == 0) node.classList.add('selected');
+                currentOptions[side] = items[i]._value || items[i].value;
+                saveProgress("Image");
+                enableStepButton(currentStep);
+            });
+        });
+
+        items.forEach((node, i) => {
+            node.addEventListener('click', () => {
+                const observer = new MutationObserver(() => {
+                    const subItems = document.querySelectorAll(`[name="properties[${prop.split(' ')[0] + ' ' + items[i]._value}]"]`);
+                    if (subItems.length > 0) {
+                        let subHtml = "";
+
+                        subItems.forEach(subItem => {
+                            let subImg = document.querySelector(`[alt="${subItem._value}"]`);
+                            let isSelected = subItem.checked ? 'selected' : '';
+                            if (isSelected && !currentOptions[`${side}_sub`]) {
+                                currentOptions[`${side}_sub`] = subItem._value || subItem.value;
+                                // subItem.click();
+                                saveProgress("Sub-Item");
+                                enableStepButton(currentStep);
+                            }
+                            if (!subImg && subItem.tagName === "IMG") subImg = subItem;
+                            if (!subImg && subItem.querySelector("img")) subImg = subItem.querySelector("img");
+
+                            if (subImg) {
+                                subHtml += `<span class="${side}-sub-item customizer-selector-stone-wrapper ${isSelected}">${subImg.outerHTML}</span>`;
+                            } else {
+                                subHtml += `<span class="${side}-sub-item customizer-selector-stone-wrapper ${isSelected}" style="padding: 10px; text-align:center;">${subItem._value || subItem.value}</span>`;
+                            }
+                        });
+
+                        subWrapper.innerHTML = subHtml;
+
+                        subWrapper.querySelectorAll(`.${side}-sub-item`).forEach((subNode, j) => {
+                            subNode.addEventListener('click', () => {
+                                subWrapper.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+                                subNode.classList.add('selected');
+                                subItems[j].click();
+                                currentOptions[`${side}_sub`] = subItems[j]._value || subItems[j].value;
+                                saveProgress("Sub-Item");
+                                enableStepButton(currentStep);
+                            });
+                        });
+
+                        // Hide parent, show sub
+                        parentWrapper.style.display = 'none';
+                        subWrapper.style.display = 'grid';
+
+                        // Show back button container and update label
+                        if (backLabel) backLabel.textContent = items[i]._value;
+
+                        observer.disconnect();
+                    }
+                });
+
+                observer.observe(node, { childList: true, subtree: true });
+                observer.observe(document.body, { childList: true, subtree: true });
+            });
+        });
+
+        if (selectedItem && parentWrapper.children[selectedItem]) {
+          parentWrapper.children[selectedItem].click();
+        }
+    };
+
+    buildParentGrid();
+
+    // BACK BUTTON CLICK
+    if (backContainer) {
+        backContainer.onclick = () => {
+            subWrapper.style.display = 'none';
+            parentWrapper.style.display = 'grid';
+            if (backLabel) backLabel.textContent = ORIGINAL_LABEL;
+        };
+    }
+
+    // WATCH FOR CHANGES (rebuild grid)
+    const observer = new MutationObserver(() => {
+        const newItems = document.querySelectorAll(`[name="properties[${prop}]"]`);
+        if (newItems.length > 0) {
+            buildParentGrid();
+        }
+    });
+
+    if (items[0] && items[0].parentElement) {
+        observer.observe(items[0].parentElement, { childList: true, subtree: true });
+    }
+}
+
+
+
+// end set up
+
+
+    // ============================================================
+    // 4. RESTORE LOGIC
+    // ============================================================
+
+    const restoreProgress = () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) { isRestoring = false; showStep(1); return; }
+
+      try {
+        const state = JSON.parse(saved);
+        if (state.inputs) {
+            for (const [id, value] of Object.entries(state.inputs)) {
+                const input = document.getElementById(id);
+                if (input) { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); }
+            }
+        }
+
+        if (isPendant) {
+            if (state.options.metalIndex !== null && state.options.metalIndex !== undefined) {
+                const metalBtn = document.querySelector(`.customizer-selector-metal-wrapper[data-index="${state.options.metalIndex}"]`);
+                if (metalBtn) metalBtn.click();
+            }
+            const imgData = localStorage.getItem(STORAGE_KEY + '_img');
+            if(imgData) { const file = dataURLtoFile(imgData, "restored.png"); handleFile(file); injectFileToInput(file); }
+            currentStep = state.step > 1 ? state.step : 1;
+            showStep(currentStep);
+            for(let i=1; i < currentStep; i++) enableStepButton(i);
+            isRestoring = false;
+        } else {
+            let attempts = 0;
+            const restoreInterval = setInterval(() => {
+            attempts++;
+            let metalRestored = (state.options.metalIndex === null || state.options.metalIndex === undefined);
+            let stoneRestored = (state.options.birthstone === null || state.options.birthstone === undefined);
+            let sizeRestored = (state.options.size === null || state.options.size === undefined);
+            let leftRestored = (state.options.left === null || state.options.left === undefined);
+            let rightRestored = (state.options.right === null || state.options.right === undefined);
+            let topRestored = (state.options.top === null || state.options.top === undefined);
+            let leftSubRestored = (state.options.left_sub === null || state.options.left_sub === undefined);
+            let rightSubRestored = (state.options.right_sub === null || state.options.right_sub === undefined);
+            let topSubRestored = (state.options.top_sub === null || state.options.top_sub === undefined);
+            
+            if (!metalRestored) {
+                const metalBtn = document.querySelector(`.customizer-selector-metal-wrapper[data-index="${state.options.metalIndex}"]`);
+                if (metalBtn) { if (!metalBtn.classList.contains('selected')) metalBtn.click(); metalRestored = true; }
+            }
+            if (!stoneRestored) {
+                const stones = document.querySelectorAll('.customizer-selector-stone-wrapper');
+                for (const stone of stones) {
+                  const label = stone.querySelector('.customizer-selector-stone-text-month');
+                  if (label && label.innerText.trim() === state.options.birthstone) { if (!stone.classList.contains('selected')) stone.click(); stoneRestored = true; break; }
+                }
+            }
+            if (!sizeRestored) {
+                const sizeBtn = document.querySelectorAll(".customizer-selector-standard-size-wrapper[data-value='" + state.options.size + "']")[0];
+                if (sizeBtn) { if (!sizeBtn.classList.contains('selected')) sizeBtn.click(); sizeRestored = true; }
+            }
+            if (!leftRestored) {
+                const items = document.querySelectorAll(`[name="properties[Left Image]"]`);
+                for (const item of items) {
+                  if ((item._value || item.value) === state.options.left) {
+                    item.click();
+                    currentOptions.left = state.options.left;
+                    leftRestored = true;  break;
+                  }
+                }                
+                if (!leftSubRestored && state.options.left_sub) {
+                    const subItems = document.querySelectorAll(`[name="properties[Left ${state.options.left}]"]`);
+                    for (const subItem of subItems) {
+                      if ((subItem._value || subItem.value) === state.options.left_sub) { subItem.click(); currentOptions.left_sub = state.options.left_sub; leftSubRestored = true; break; }
+                    }
+                }
+            }
+            if (!rightRestored) {
+                const items = document.querySelectorAll(`[name="properties[Right Image]"]`);
+                for (const item of items) {
+                  if ((item._value || item.value) === state.options.right) { item.click(); currentOptions.right = state.options.right; rightRestored = true; break; }
+                }
+                if (!rightSubRestored && state.options.right_sub) {
+                    const subItems = document.querySelectorAll(`[name="properties[Right ${state.options.right}]"]`);
+                    for (const subItem of subItems) {
+                      if ((subItem._value || subItem.value) === state.options.right_sub) { subItem.click(); currentOptions.right_sub = state.options.right_sub; rightSubRestored = true; break; }
+                    }
+                }
+            }
+            if (!topRestored) {
+                const items = document.querySelectorAll(`[name="properties[Top Image]"]`);
+                for (const item of items) {
+                  if ((item._value || item.value) === state.options.top) { item.click(); currentOptions.top = state.options.top; topRestored = true; break; }
+                }
+                if (!topSubRestored && state.options.top_sub) {
+                    const subItems = document.querySelectorAll(`[name="properties[Top ${state.options.top}]"]`);
+                    for (const subItem of subItems) {
+                      if ((subItem._value || subItem.value) === state.options.top_sub) { subItem.click(); currentOptions.top_sub = state.options.top_sub; topSubRestored = true; break; }
+                    }
+                }
+            }
+            if ((metalRestored && stoneRestored && sizeRestored && leftRestored && rightRestored && leftSubRestored && rightSubRestored && topRestored && topSubRestored) || attempts >= 50) {
+                clearInterval(restoreInterval);
+                if (state.step && state.step > 1) { currentStep = parseInt(state.step); } else { currentStep = 1; }
+                showStep(currentStep);
+                for(let i=1; i < currentStep; i++) enableStepButton(i);
+                setTimeout(() => { isRestoring = false; }, 500);
+            }
+            }, 100);
+        }
+      } catch (e) { console.error("Restore Error:", e); isRestoring = false; }
+    };
+
+    // ============================================================
+    // 5. INITIALIZATION LOGIC
+    // ============================================================
+
+    const initRingLogic = () => {
+         let metalWizard = document.querySelector(".customizer-wizard-metal-right-wrapper");
+         let metals = document.querySelectorAll('[name="properties[CHOOSE METAL]"]');
+
+         if (metalWizard && metals.length > 0) {
+            let html = "";
+            metals.forEach((metal, index) => {
+              let metalImg = document.querySelector(`[alt="${metal._value}"]`);
+              let price = metalImg.alt.split("|")[1] || 0;
+              let isSelected = metal.checked ? "selected" : "";
+              if (isSelected && !currentOptions.metal) {
+                  currentOptions.metal = { type: metalImg.alt.split("|")[0], price: parseFloat(price) * 100, index: index };
+                  setPriceLabel();
+                  saveProgress("Metal");
+                  // metal.click();
+              }
+              html += `<span class="customizer-selector-metal-wrapper ${isSelected}" style="border: 1.5px solid transparent;" data-price=${price} data-type='${metalImg.alt.split("|")[0]}' data-index="${index}">
+                          <span class="customizer-selector-standard-size-label">
+                            ${metalImg.outerHTML}<span class="customizer-selector-standard-size-label-label">${metalImg.alt.split("|")[0]}</span>
+                          </span>
+                          <span class="customizer-selector-standard-size-price"><span class="customizer-selector-standard-size-price-price">${price !== 0 ? ("From" + price) : " "}</span></span>
+                        </span>`;
+            });
+            metalWizard.innerHTML = html;
+            metalWizard.childNodes.forEach((metalNode, i) => {
+              metalNode.addEventListener('click', function(){
+                metalWizard.childNodes.forEach(node => node.classList.remove('selected'));
+                metalNode.classList.add('selected');
+                const idx = metalNode.getAttribute('data-index');
+                if (currentOptions.metal?.type !== metalNode.dataset.type) {
+                    currentOptions.metal = { type: metalNode.dataset.type, price: parseFloat(metalNode.dataset.price.replace('$', '')) * 100, index: idx };
+                    saveProgress("Metal");
+                    setPriceLabel();
+                    metals[i].click();
+                }
+                enableStepButton(1); metals[i].click();
+                const position = Number.parseInt(idx);
+                const variantSelects = document.querySelectorAll("variant-selects fieldset")[1];
+                console.log('Variant Selects:', variantSelects);
+                if(variantSelects) { const vars = variantSelects.querySelectorAll("label"); let count = 0; for (const v of vars) { if (count++ === position) v.click(); } }
+              });
+            });
+         }
+
+         let birthstoneWizard = document.querySelector(".customizer-wizard-birthstone-right-grid");
+         let birthstones = document.querySelectorAll('[name="properties[Birthstone]"]');
+         if (birthstoneWizard && birthstones.length > 0) {
+           let html = "";
+           birthstones.forEach(stone => {
+             let stoneImg = document.querySelector(`[alt="${stone._value}"]`);
+             let isSelected = stone.checked ? "selected" : "";
+             if (isSelected && !currentOptions.birthstone) {
+                 currentOptions.birthstone = stone._value.split("|")[1];
+                 setPriceLabel();
+                 saveProgress("Birthstone");
+                //  stone.click();
+             }
+             html += `<span class="customizer-selector-stone-wrapper ${isSelected}">
+                         ${stoneImg.outerHTML}
+                         <span class="customizer-selector-stone-text">
+                           <span class="customizer-selector-stone-text-label">${stone._value.split("|")[0]}</span>
+                           <span class="customizer-selector-stone-text-month">${stone._value.split("|")[1]}</span>
+                           <span class="customizer-selector-stone-text-price">${stone._value.split("|")[2]}</span>
+                         </span>
+                       </span>`;
+           });
+           birthstoneWizard.innerHTML = html;
+           birthstoneWizard.childNodes.forEach((stone, i) => {
+             stone.addEventListener('click', function(){
+               if (document.querySelector(".customizer-step.active.disabled")) { document.querySelector(".customizer-step.active.disabled").classList.remove('disabled'); }
+               birthstoneWizard.childNodes.forEach(node => node.classList.remove('selected'));
+               stone.classList.add('selected');
+               currentOptions.birthstone = stone.querySelector('.customizer-selector-stone-text-month').innerText.trim();
+               saveProgress("Birthstone"); 
+               setPriceLabel();
+               birthstones[i].click(); 
+             });
+           });
+         }
+
+        let protectionsWizard = document.querySelector(".customizer-wizard-finalize-right-protection");
+        let protections = document.querySelectorAll('[name="properties[Protection]"]');
+        if (protectionsWizard && protections.length > 0) {
+          let html = "";
+          protections.forEach(protection => {
+            let isSelected = protection.checked ? "selected" : "";
+            if (isSelected && !currentOptions.protection) {
+                currentOptions.protection = protection._value.split("|")[0];
+                setPriceLabel();
+                saveProgress("Protection");
+                protection.click();
+            }
+            html += `<div class="customizer-wizard-finalize-right-item ${isSelected}">
+              <div class="customizer-wizard-finalize-right-item-text">
+                <div class="customizer-wizard-finalize-right-item-text-label">
+                  ${protection._value.split("|")[0]}
+                </div>
+                <div class="customizer-wizard-finalize-right-item-text-value">
+                  ${protection._value.split("|")[1]}
+                </div>
+              </div>
+              <div class="customizer-wizard-finalize-right-item-control">
+                ${protection._value.split("|")[2]}
+              </div>
+            </div>`;
+          });
+          protectionsWizard.innerHTML = html;
+          protectionsWizard.childNodes.forEach((protection, i) => {
+            protection.addEventListener('click', function(){
+              if (document.querySelector(".customizer-step.active.disabled")) { document.querySelector(".customizer-step.active.disabled").classList.remove('disabled'); }
+              protectionsWizard.childNodes.forEach(node => node.classList.remove('selected'));
+              protection.classList.add('selected');
+              currentOptions.protection = protection.querySelector('.customizer-wizard-finalize-right-item-text-label').innerText.trim();
+              console.log('Protection selected:', currentOptions.protection);
+              setPriceLabel();
+              saveProgress("Protection"); 
+              protections[i].click(); 
+            });
+          });
+        }
+
+         const inputs = [
+           ['top-text-1', 'Top Text1'], ['top-text-2', 'Top Text2'], ['top-text-3', 'Bridge'],
+           ['top-text-4', 'Top Text3'], ['top-text-5', 'Top Text4'], ['top-text-6', 'Top Front'],
+           ['top-text-7', 'Top Right'], ['left-text', 'Left Text1'], ['right-text', 'Right Text1'],
+           ['left-text2', 'Left Text2'], ['right-text2', 'Right Text2'], ['inside-text', 'Inside Text']
+         ];
+         inputs.forEach(pair => {
+             const el = document.getElementById(pair[0]);
+             const hidden = document.querySelector(`[name="properties[${pair[1]}]"]`);
+             if(el && hidden) {
+                 el.addEventListener('input', (e) => {
+                     hidden.value = e.target.value; hidden.dispatchEvent(new Event('input', { bubbles: true }));
+                     currentOptions[pair[1]] = e.target.value; saveProgress("Text");
+                     
+                     // FIX: Enable the button when text is typed
+                     if(e.target.value.trim().length > 0) {
+                        enableStepButton(currentStep);
+                     }
+                 });
+                 if(el.closest('.customizer-input-row')) el.closest('.customizer-input-row').style.display = 'flex';
+             } else if (el) {
+                 if(el.closest('.customizer-input-row')) el.closest('.customizer-input-row').style.display = 'none';
+             }
+         });
+
+         // Images Logic 
+         setupImageCategory('left', 'Left Image');
+         setupImageCategory('right', 'Right Image');
+         setupImageCategory('top', 'Top Image');
+
+         // Re-Indexing / Removal Logic 
+         if (birthstones.length === 0) removeStep(2);
+         const lT1 = document.querySelectorAll('[name="properties[Left Text1]"]').length;
+         const lI = document.querySelectorAll('[name="properties[Left Image]"]').length;
+         if(lT1 === 0 && lI === 0) removeStep(4);
+         const rT1 = document.querySelectorAll('[name="properties[Right Text1]"]').length;
+         const rI = document.querySelectorAll('[name="properties[Right Image]"]').length;
+         if(rT1 === 0 && rI === 0) removeStep(5);
+         
+         const panels = document.querySelectorAll('.customizer-wizard-right-options.customizer-step');
+         totalActiveSteps = panels.length;
+         let stepIdx = 1;
+         panels.forEach(p => {
+             const oldStep = p.dataset.customizerStep;
+             p.dataset.customizerStep = stepIdx;
+             const btnP = document.querySelector(`.customizer-wizard-right-buttons[data-customizer-step="${oldStep}"]`);
+             if(btnP) btnP.dataset.customizerStep = stepIdx;
+             const cur = p.querySelector('.customizer-heading-option-currentstep');
+             const tot = p.querySelector('.customizer-heading-option-wholestep');
+             if(cur) cur.textContent = stepIdx;
+             if(tot) tot.textContent = totalActiveSteps;
+             stepIdx++;
+         });
+
+         showStep(currentStep);
+         restoreProgress();
+    };
+
+    const initPendantLogic = () => {
+        const metalW = document.querySelector(".pendant-metal-list-wrapper");
+        const metals = document.querySelectorAll('[name="properties[CHOOSE METAL]"]');
+        
+        if(metalW && metals.length > 0 && metalW.children.length === 0) {
+             let html = "";
+             metals.forEach((m, i) => {
+                 let img = document.querySelector(`[alt="${m._value}"]`);
+                 let price = img.alt.split("|")[1] || 0;
+                 let isSelected = m.checked ? "selected" : "";
+                 if(isSelected && !currentOptions.metal) {
+                     currentOptions.metal = { type: img.alt.split("|")[0], price: parseFloat(price)*100, index: i };
+                     saveProgress();
+                     m.click();
+                     document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="1"]').classList.remove('disabled');
+                 }
+                 html += `<div class="customizer-selector-metal-wrapper ${isSelected}" data-type="${img.alt.split('|')[0]}" data-index="${i}" data-price="${price}">
+                            <div class="customizer-selector-standard-size-label">${img.outerHTML}<span class="customizer-selector-standard-size-label-label">${img.alt.split('|')[0]}</span></div>
+                            <span class="customizer-selector-standard-size-price-price">${price!=0?'From'+price:''}</span>
+                          </div>`;
+             });
+             metalW.innerHTML = html;
+             
+             metalW.childNodes.forEach((node, i) => {
+                 node.addEventListener('click', () => {
+                     metalW.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+                     node.classList.add('selected');
+                     currentOptions.metal = { type: node.dataset.type, price: parseFloat(node.dataset.price)*100, index: node.dataset.index };
+                     syncEngravingColor(node.dataset.type);
+                     metals[i].click();
+                     saveProgress();
+                     document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="1"]').classList.remove('disabled');
+                 });
+             });
+
+             const container = document.getElementById('pendant-upload-container');
+             const fileInput = document.querySelector('input[type="file"]'); 
+             if(container && fileInput && container.children.length === 0) {
+                 const w = fileInput.closest('.customily_option');
+                 if(w) container.appendChild(w);
+                 fileInput.addEventListener('change', (e) => { if(e.target.files.length > 0) handleFile(e.target.files[0]); });
+             }
+               
+             const fBtn = document.getElementById('review-btn-front');
+             const bBtn = document.getElementById('review-btn-back');
+             if(fBtn) fBtn.onclick = () => document.querySelectorAll('[name="properties[Layer]"]')[0]?.click();
+             if(bBtn) bBtn.onclick = () => document.querySelectorAll('[name="properties[Layer]"]')[1]?.click();
+             
+             document.getElementById('pendant-upload-dropzone').addEventListener('click', () => document.querySelector('input[type="file"]').click());
+             document.getElementById('photo-tool-change').addEventListener('click', () => document.querySelector('input[type="file"]').click());
+             document.getElementById('photo-tool-bw').addEventListener('click', toggleBW); 
+             document.getElementById('photo-tool-reset').addEventListener('click', resetUpload);
+
+             document.querySelectorAll('.font-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    currentOptions.font = btn.dataset.font;
+                    const headers = document.querySelectorAll('.customily-option-title, label');
+                    headers.forEach(h => {
+                        if(h.innerText.toLowerCase().includes('font')) {
+                            const container = h.closest('.customily_option') || h.parentElement;
+                            const options = container.querySelectorAll('option, input, div[data-value]');
+                            options.forEach(opt => {
+                                const val = (opt.value || opt.getAttribute('data-value') || opt.innerText || "").toLowerCase();
+                                if(val.includes(btn.dataset.font.toLowerCase())) {
+                                    if(opt.tagName === 'OPTION') { opt.parentElement.value = opt.value; opt.parentElement.dispatchEvent(new Event('change', {bubbles:true})); } else { opt.click(); }
+                                }
+                            });
+                        }
+                    });
+                });
+             });
+
+             const txtInput = document.getElementById('pendant-text-message');
+             txtInput.addEventListener('input', (e) => {
+                const val = e.target.value;
+                const hidden = document.querySelector('[name="properties[Reverse Text]"]');
+                if(hidden) { hidden.value = val; hidden.dispatchEvent(new Event('input', {bubbles:true})); }
+                txtInput.parentElement.querySelector('.customizer-char-count').innerText = `${val.length}/20`;
+                currentOptions.pendantText = val;
+                saveProgress();
+             });
+             
+             const observer = new MutationObserver(() => {
+                document.querySelectorAll('h3, h4, strong').forEach(h => { if(h.textContent.includes('Protect Your Ring')) h.textContent = h.textContent.replace('Ring', 'Pendant'); });
+                const c = document.getElementById('pendant-review-container');
+                if(c) {
+                    const rs = c.querySelector('.customizer-wizard-finalize-right-selector'); if(rs) rs.style.display = 'none';
+                    c.querySelectorAll('.customizer-finalize-detail-row').forEach(row => {
+                        const txt = row.textContent.toLowerCase();
+                        if(txt.includes('top') || txt.includes('left') || txt.includes('right') || txt.includes('inside')) { row.style.display = 'none'; }
+                    });
+                }
+             });
+
+             observer.observe(document.body, {childList:true, subtree:true});
+             showStep(1);
+// MODIFIED START
+            //  initPendantMobileGestures();
+// MODIFIED END
+             restoreProgress();
+        } else {
+             setTimeout(initPendantLogic, 500);
+        }
+    };
+
+
+    // ============================================================
+    // 5. MAIN EXECUTION
+    // ============================================================
+    
+    const loadCustomilyElements = () => {
+        let customilyElements = document.querySelectorAll(".customily_option");
+        if (customilyElements.length > 0) {
+           document.querySelector(".cl-canvas-container").style.width = '100%';
+           if (isPendant) initPendantLogic();
+           else initRingLogic();
+           
+           const loadingOverlay = document.getElementById('customizer-loading-overlay');
+           if (loadingOverlay) loadingOverlay.style.display = 'none';
+        } else {
+           setTimeout(loadCustomilyElements, 1000);
+        }
+    };
+
+    setPriceLabel();
+
+    sizeSelectors.forEach(selector => {
+      if (currentOptions["size"] === selector.dataset.value){
+        selector.classList.add('selected');
+        currentOptions[selector.dataset.position] = selector; currentOptions["size"] = selector.dataset.value;
+        setPriceLabel(); saveProgress("Size");
+      }
+      selector.addEventListener("click", function () {
+        let position = selector.dataset.position;
+        if (position !== undefined) {
+          sizeSelectors.forEach(s => {
+            s.classList.remove('selected');
+          });
+          selector.classList.add('selected');
+          currentOptions[position] = selector; currentOptions["size"] = selector.dataset.value;
+          setPriceLabel(); saveProgress("Size");
+        }
+      });
+    });
+
+    nextBtns.forEach(btn => {
+       btn.addEventListener('click', () => {
+           if(currentStep < totalActiveSteps) {
+               if(!validateStep(currentStep)) return;
+               currentStep++; saveProgress("Next");
+           } else if (currentStep === totalActiveSteps) {
+               localStorage.removeItem(STORAGE_KEY);
+               showCartLoadingUI();
+               document.querySelector('#customily-cart-btn').click();
+               document.querySelector('.product-form__submit[type="submit"]').click();
+           }
+           showStep(currentStep);
+       });
+    });
+
+    backBtns.forEach(btn => {
+       if(!btn.dataset.bound) {
+           btn.addEventListener('click', () => {
+              if(currentStep > 1) { currentStep--; saveProgress("Back"); showStep(currentStep); }
+           });
+           btn.dataset.bound = true;
+       }
+    });
+    
+
+    document.querySelectorAll('.customizer-selector-standard-stacked-wrapper').forEach((side, i) => {
+       side.addEventListener('click', () => {
+           document.querySelectorAll('.customizer-selector-standard-stacked-wrapper').forEach(b => b.classList.remove('selected'));
+           side.classList.add('selected');
+           const switches = document.querySelectorAll('[name="properties[Layer]"]');
+           if(switches[i]) switches[i].click();
+       });
+    });
+
+    window.addEventListener('pagehide', () => { saveProgress("PageHide"); });
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveProgress("Hidden");
+    });
+
+    
+    // FIX: Skip Button Logic (Bypasses Validation)
+    document.querySelectorAll('.customizer-button-skip-layout').forEach(btn => {
+        btn.addEventListener('click', () => {
+             if(currentStep < totalActiveSteps) {
+                  currentStep++;
+                  saveProgress("Skip");
+                  showStep(currentStep);
+                  // Ensure we are not stuck on Disabled
+                  enableStepButton(currentStep);
+             }
+        });
+    });
+    
+    const drawer = document.getElementById('customizer-progress-drawer');
+    const overlay = document.getElementById('customizer-progress-overlay');
+    const closeDrawer = () => {
+       if(drawer) drawer.classList.remove('active');
+       if(overlay) overlay.classList.remove('active');
+    };
+    document.querySelectorAll('.customizer-heading-option-heading-progress-menu').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if(drawer) drawer.classList.add('active');
+            if(overlay) overlay.classList.add('active');
+            
+            const container = document.querySelector('.drawer-steps');
+            if(container) {
+                let html = '';
+                document.querySelectorAll('.customizer-wizard-right-options.customizer-step').forEach((panel, idx) => {
+                    const lbl = panel.querySelector('.customizer-heading-option-heading-label');
+                    if(!lbl) return;
+                    const sNum = idx + 1;
+                    let status = sNum < currentStep ? 'completed' : (sNum === currentStep ? 'active' : '');
+                    html += `<div class="drawer-step ${status}" data-step="${sNum}">
+                               <span class="drawer-step-icon">${status === 'completed' ? '&#9679;' : ''}${status === 'active' ? '&#9679;' : ''}${status === '' ? '&#9675;' : ''}</span>
+                               <span class="drawer-step-label">${lbl.textContent.trim()}</span>
+                               ${status === 'active' ? '<span class="drawer-step-status">Now...</span>' : ''}
+                               ${status === 'completed' ? '<span class="drawer-step-edit">Edit</span>' : ''}
+                             </div>`;
+                });
+                container.innerHTML = html;
+                container.querySelectorAll('.drawer-step-edit, .drawer-step.completed').forEach(el => {
+                    el.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const stepEl = el.classList.contains('drawer-step') ? el : el.closest('.drawer-step');
+                        const go = parseInt(stepEl.dataset.step);
+                        if(go) { currentStep = go; showStep(currentStep); closeDrawer(); }
+                    });
+                });
+            }
+        });
+    });
+    if(document.getElementById('drawer-close-btn')) document.getElementById('drawer-close-btn').addEventListener('click', closeDrawer);
+    if(overlay) overlay.addEventListener('click', closeDrawer);
+
+    loadCustomilyElements();
+    
+    setTimeout(() => { const loadingOverlay = document.getElementById('customizer-loading-overlay'); if (loadingOverlay) loadingOverlay.style.display = 'none'; }, 6000);
+
+    function showCartLoadingUI() {
+        const d = document.createElement('div');
+        d.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.8);color:white;z-index:9999;display:flex;justify-content:center;align-items:center;font-size:20px;';
+        d.textContent = 'Adding to Cart...';
+        document.body.appendChild(d);
+    }
+  });
+</script>
