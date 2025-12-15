@@ -152,8 +152,8 @@
         <div class="customizer-section">
             <label class="customizer-input-label">Message</label>
             <div class="customizer-input-wrapper-standard">
-                <input type="text" id="pendant-text-message" class="customizer-input-standard pendant-text-input" placeholder="Enter text (max 20)" maxlength="20">
-                <span class="customizer-char-count">0/20</span>
+                <input type="text" id="pendant-text-message" class="customizer-input-standard pendant-text-input" placeholder="Enter text (max 20)" maxlength="${CONFIG.MAX_TEXT_LENGTH}">
+                <span class="customizer-char-count">0/${CONFIG.MAX_TEXT_LENGTH}</span>
             </div>
         </div>
       </div>
@@ -331,13 +331,47 @@
 </style>
 
 <script>
+  /**
+   * CUSTOMIZER WIZARD - REFACTORED VERSION
+   * 
+   * Improvements made:
+   * - Fixed zero division issues in image compression and gesture handlers
+   * - Added comprehensive error handling and null/undefined checks
+   * - Extracted configuration constants for better maintainability
+   * - Added safety checks for array access and DOM operations
+   * - Improved price parsing with NaN validation
+   * - Enhanced error logging for debugging
+   * - Better separation of concerns with organized code structure
+   */
+  
+  // ============================================================
+  // CONSTANTS & CONFIGURATION
+  // ============================================================
   const product = {{ product | json }};
   const isPendant = {{ is_pendant | json }};
   
+  // Configuration constants
+  const CONFIG = {
+    RING_STEPS: 8,
+    PENDANT_STEPS: 4,
+    STORAGE_VERSION: 'v13',
+    MAX_RETRY_ATTEMPTS: 50,
+    RETRY_INTERVAL: 100,
+    LOADING_TIMEOUT: 6000,
+    IMAGE_COMPRESSION_WIDTH: 1000,
+    IMAGE_QUALITY: 0.8,
+    MIN_SCALE: 0.5,
+    MAX_SCALE: 3.0,
+    ROTATION_FACTOR: 1.0,
+    TRANSLATION_FACTOR: 1.0,
+    MAX_TEXT_LENGTH: 20
+  };
+  
+  // State variables
   let currentStep = 1;
   let currentOptions = {};
-  let totalActiveSteps = isPendant ? 4 : 8;
-  const STORAGE_KEY = `customizer_v13_scoped_${product.id}`; 
+  let totalActiveSteps = isPendant ? CONFIG.PENDANT_STEPS : CONFIG.RING_STEPS;
+  const STORAGE_KEY = `customizer_${CONFIG.STORAGE_VERSION}_scoped_${product?.id || 'unknown'}`; 
   let isRestoring = true; 
   
   // Pendant Specifics
@@ -354,10 +388,6 @@
   let currentRotation = 0;
   let lastTouchX = null;
   let lastTouchY = null;
-  const ROTATION_FACTOR = 1.0; // Responsiveness factor for rotation
-  const TRANSLATION_FACTOR = 1.0; // Responsiveness factor for panning
-  const MIN_SCALE = 0.5;
-  const MAX_SCALE = 3.0;
 
   // Get Customily Object
   const getCustomilyObject = () => {
@@ -455,11 +485,24 @@ let cl = getCustomilyObject();
     };
 
     const setPriceLabel = () => {
-      if(!currentOptions.size) currentOptions["size"] = product.variants[0].option1;
-      const variant = product.variants.find(v => v.option1 == currentOptions.size);
-      let price = variant ? variant.price : 0;
-      if (currentOptions.metal) price += currentOptions.metal.price;
-      priceLabels.forEach(label => { label.innerHTML = `$${(price / 100).toFixed(2)}`; })
+      try {
+        if (!currentOptions.size && product.variants && product.variants.length > 0) {
+          currentOptions["size"] = product.variants[0].option1;
+        }
+        const variant = product.variants && product.variants.length > 0 
+          ? product.variants.find(v => v && v.option1 == currentOptions.size) 
+          : null;
+        let price = (variant && typeof variant.price === 'number') ? variant.price : 0;
+        if (currentOptions.metal && typeof currentOptions.metal.price === 'number') {
+          price += currentOptions.metal.price;
+        }
+        const formattedPrice = (price / 100).toFixed(2);
+        priceLabels.forEach(label => { 
+          if (label) label.innerHTML = `$${formattedPrice}`; 
+        });
+      } catch (error) {
+        console.error('Error setting price label:', error);
+      }
     };
 
     const validateStep = (stepNumber) => {
@@ -477,7 +520,9 @@ let cl = getCustomilyObject();
       if (isRestoring) return; 
       try {
         let metalIdx = null;
-        if (currentOptions.metal && currentOptions.metal.index !== undefined) metalIdx = String(currentOptions.metal.index);
+        if (currentOptions.metal && typeof currentOptions.metal.index !== 'undefined') {
+          metalIdx = String(currentOptions.metal.index);
+        }
         const state = {
           step: currentStep,
           timestamp: Date.now(),
@@ -485,7 +530,7 @@ let cl = getCustomilyObject();
             metalIndex: metalIdx,
             birthstone: currentOptions.birthstone || null,
             size: currentOptions.size || null,
-            pendantMetalType: currentOptions.metal?.type || null ,
+            pendantMetalType: currentOptions.metal?.type || null,
             left: currentOptions.left || null,
             right: currentOptions.right || null,
             left_sub: currentOptions.left_sub || null,
@@ -495,33 +540,83 @@ let cl = getCustomilyObject();
           },
           inputs: {}
         };
-        document.querySelectorAll('input[type="text"], textarea').forEach(input => { if(input.id) state.inputs[input.id] = input.value; });
+        document.querySelectorAll('input[type="text"], textarea').forEach(input => { 
+          if(input && input.id) {
+            state.inputs[input.id] = input.value || ''; 
+          }
+        });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) { console.error("Save Failed:", e); }
+      } catch (e) { 
+        console.error("Save Failed:", e); 
+      }
     };
 
     // ============================================================
     // 2. PENDANT SPECIFIC
     // ============================================================
     const dataURLtoFile = (dataurl, filename) => {
-        var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
-        while(n--){ u8arr[n] = bstr.charCodeAt(n); }
-        return new File([u8arr], filename, {type:mime});
-    }
+        if (!dataurl || !filename) {
+            console.error('dataURLtoFile: Missing required parameters');
+            return null;
+        }
+        try {
+            const arr = dataurl.split(',');
+            if (arr.length < 2) {
+                console.error('dataURLtoFile: Invalid data URL format');
+                return null;
+            }
+            const mimeMatch = arr[0].match(/:(.*?);/);
+            if (!mimeMatch || !mimeMatch[1]) {
+                console.error('dataURLtoFile: Invalid MIME type');
+                return null;
+            }
+            const mime = mimeMatch[1];
+            const bstr = atob(arr[1]);
+            const n = bstr.length;
+            const u8arr = new Uint8Array(n);
+            for (let i = 0; i < n; i++) {
+                u8arr[i] = bstr.charCodeAt(i);
+            }
+            return new File([u8arr], filename, {type: mime});
+        } catch (error) {
+            console.error('dataURLtoFile error:', error);
+            return null;
+        }
+    };
     
     const compressImage = (file, callback) => {
-        const reader = new FileReader(); reader.readAsDataURL(file);
+        if (!file || !callback) return;
+        const reader = new FileReader();
+        reader.onerror = () => console.error('FileReader error');
+        reader.readAsDataURL(file);
         reader.onload = (event) => {
-            const img = new Image(); img.src = event.target.result;
-            img.onload = () => {
-                const elem = document.createElement('canvas');
-                const width = 1000; const scaleFactor = width / img.width;
-                elem.width = width; elem.height = img.height * scaleFactor;
-                const ctx = elem.getContext('2d'); ctx.drawImage(img, 0, 0, elem.width, elem.height);
-                callback(elem.toDataURL('image/jpeg', 0.8));
+            if (!event.target || !event.target.result) {
+                console.error('Failed to read file');
+                return;
             }
-        }
-    }
+            const img = new Image();
+            img.onerror = () => console.error('Image load error');
+            img.src = event.target.result;
+            img.onload = () => {
+                if (!img.width || img.width <= 0 || !img.height || img.height <= 0) {
+                    console.error('Invalid image dimensions');
+                    return;
+                }
+                const elem = document.createElement('canvas');
+                const targetWidth = CONFIG.IMAGE_COMPRESSION_WIDTH;
+                const scaleFactor = targetWidth / img.width;
+                elem.width = targetWidth;
+                elem.height = Math.max(1, Math.round(img.height * scaleFactor));
+                const ctx = elem.getContext('2d');
+                if (!ctx) {
+                    console.error('Failed to get canvas context');
+                    return;
+                }
+                ctx.drawImage(img, 0, 0, elem.width, elem.height);
+                callback(elem.toDataURL('image/jpeg', CONFIG.IMAGE_QUALITY));
+            };
+        };
+    };
 
     const syncEngravingColor = (metalType) => {
         if (!metalType) return;
@@ -544,40 +639,105 @@ let cl = getCustomilyObject();
     };
 
     const injectFileToInput = (file) => {
+        if (!file) {
+            console.warn('injectFileToInput: No file provided');
+            return;
+        }
         let input = document.querySelector('#pendant-upload-container input[type="file"]');
         if(!input) input = document.querySelector('input[name*="Image Upload"]');
         if(input) {
-            const dt = new DataTransfer(); dt.items.add(file); ignoreNextChange = true; input.files = dt.files;
-            input.dispatchEvent(new Event('change', {bubbles: true})); input.dispatchEvent(new Event('input', {bubbles: true})); 
+            try {
+                const dt = new DataTransfer(); 
+                dt.items.add(file); 
+                ignoreNextChange = true; 
+                input.files = dt.files;
+                input.dispatchEvent(new Event('change', {bubbles: true})); 
+                input.dispatchEvent(new Event('input', {bubbles: true})); 
+            } catch (e) {
+                console.error('Failed to inject file to input:', e);
+                ignoreNextChange = false;
+            }
+        } else {
+            console.warn('injectFileToInput: File input not found');
         }
     };
 
     const handleFile = (file) => {
-        if(!file) return;
-        if(ignoreNextChange) { ignoreNextChange = false; return; }
-        originalFile = file; isBWMode = false; updateBWButtonState();
-        compressImage(file, (base64) => { try { localStorage.setItem(STORAGE_KEY + '_img', base64); } catch(e){} });
-        document.getElementById('pendant-upload-state-empty').style.display = 'none';
-        document.getElementById('pendant-upload-state-filled').style.display = 'block';
-        document.getElementById('file-preview-name').innerText = file.name;
-        document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="2"]').classList.remove('disabled');
+        if(!file) {
+            console.warn('handleFile: No file provided');
+            return;
+        }
+        if(ignoreNextChange) { 
+            ignoreNextChange = false; 
+            return; 
+        }
+        originalFile = file; 
+        isBWMode = false; 
+        updateBWButtonState();
+        compressImage(file, (base64) => { 
+            try { 
+                if (base64) {
+                    localStorage.setItem(STORAGE_KEY + '_img', base64); 
+                }
+            } catch(e) {
+                console.error('Failed to save image to localStorage:', e);
+            } 
+        });
+        const emptyState = document.getElementById('pendant-upload-state-empty');
+        const filledState = document.getElementById('pendant-upload-state-filled');
+        const previewName = document.getElementById('file-preview-name');
+        const step2Btn = document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="2"]');
+        
+        if (emptyState) emptyState.style.display = 'none';
+        if (filledState) filledState.style.display = 'block';
+        if (previewName) previewName.innerText = file.name || 'Uploaded file';
+        if (step2Btn) step2Btn.classList.remove('disabled');
     };
 
     const applyBWFilter = () => {
-        if(!originalFile) return;
+        if(!originalFile) {
+            console.warn('applyBWFilter: No original file');
+            return;
+        }
         const reader = new FileReader();
+        reader.onerror = () => console.error('FileReader error in applyBWFilter');
         reader.onload = (e) => {
+            if (!e.target || !e.target.result) {
+                console.error('Failed to read file in applyBWFilter');
+                return;
+            }
             const img = new Image();
+            img.onerror = () => console.error('Image load error in applyBWFilter');
             img.onload = () => {
-                processCanvas.width = img.width; processCanvas.height = img.height;
+                if (!img.width || img.width <= 0 || !img.height || img.height <= 0) {
+                    console.error('Invalid image dimensions in applyBWFilter');
+                    return;
+                }
+                processCanvas.width = img.width; 
+                processCanvas.height = img.height;
+                if (!ctx) {
+                    console.error('Canvas context not available');
+                    return;
+                }
                 ctx.drawImage(img, 0, 0);
                 const imgData = ctx.getImageData(0, 0, processCanvas.width, processCanvas.height);
                 const data = imgData.data;
-                for (let i = 0; i < data.length; i += 4) { const avg = (data[i] + data[i + 1] + data[i + 2]) / 3; data[i] = avg; data[i + 1] = avg; data[i + 2] = avg; }
+                for (let i = 0; i < data.length; i += 4) { 
+                    const avg = Math.round((data[i] + data[i + 1] + data[i + 2]) / 3); 
+                    data[i] = avg; 
+                    data[i + 1] = avg; 
+                    data[i + 2] = avg; 
+                }
                 ctx.putImageData(imgData, 0, 0);
                 processCanvas.toBlob((blob) => {
-                    const newFile = new File([blob], "bw_" + originalFile.name, { type: "image/png" });
-                    injectFileToInput(newFile); isBWMode = true; updateBWButtonState();
+                    if (!blob) {
+                        console.error('Failed to create blob');
+                        return;
+                    }
+                    const newFile = new File([blob], "bw_" + (originalFile.name || 'image.png'), { type: "image/png" });
+                    injectFileToInput(newFile); 
+                    isBWMode = true; 
+                    updateBWButtonState();
                 }, 'image/png');
             };
             img.src = e.target.result;
@@ -596,16 +756,30 @@ let cl = getCustomilyObject();
     }
 
     const resetUpload = () => {
-        originalFile = null; isBWMode = false; updateBWButtonState();
-        localStorage.removeItem(STORAGE_KEY + '_img');
-        const removeBtn = document.querySelector('.customily-remove-image'); if(removeBtn) removeBtn.click();
+        originalFile = null; 
+        isBWMode = false; 
+        updateBWButtonState();
+        try {
+            localStorage.removeItem(STORAGE_KEY + '_img');
+        } catch (e) {
+            console.error('Failed to remove image from localStorage:', e);
+        }
+        const removeBtn = document.querySelector('.customily-remove-image'); 
+        if(removeBtn) removeBtn.click();
         const emptyBase64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
-        const emptyFile = dataURLtoFile(emptyBase64, "empty.png"); injectFileToInput(emptyFile);
+        const emptyFile = dataURLtoFile(emptyBase64, "empty.png"); 
+        if (emptyFile) {
+            injectFileToInput(emptyFile);
+        }
         let input = document.querySelector('#pendant-upload-container input[type="file"]');
-        if(!input) input = document.querySelector('input[name*="Image Upload"]'); if(input) input.value = '';
-        document.getElementById('pendant-upload-state-empty').style.display = 'block';
-        document.getElementById('pendant-upload-state-filled').style.display = 'none';
-        document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="2"]').classList.add('disabled');
+        if(!input) input = document.querySelector('input[name*="Image Upload"]'); 
+        if(input) input.value = '';
+        const emptyState = document.getElementById('pendant-upload-state-empty');
+        const filledState = document.getElementById('pendant-upload-state-filled');
+        const step2Btn = document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="2"]');
+        if (emptyState) emptyState.style.display = 'block';
+        if (filledState) filledState.style.display = 'none';
+        if (step2Btn) step2Btn.classList.add('disabled');
     };
 
 // ADDED START
@@ -619,7 +793,7 @@ let cl = getCustomilyObject();
         
         let cl = getCustomilyObject();
         if (!cl || !cl.editor) {
-            setTimeout(initPendantMobileGestures, 500);
+            setTimeout(initPendantMobileGestures, CONFIG.RETRY_INTERVAL * 5);
             return;
         }
         
@@ -655,19 +829,19 @@ let cl = getCustomilyObject();
             const layer = getActiveImageLayer(cl);
             if (!layer || currentStep !== 2) return;
 
-            if (e.touches.length === 2 && initialPinchDistance !== null) {
+            if (e.touches.length === 2 && initialPinchDistance !== null && initialPinchDistance > 0) {
                 e.preventDefault();
                 const newDistance = getDistance(e.touches[0], e.touches[1]);
                 const newAngle = getAngle(e.touches[0], e.touches[1]);
 
-                // 1. Zoom/Scale (Pinch)
-                const scaleChange = newDistance / initialPinchDistance;
+                // 1. Zoom/Scale (Pinch) - Prevent division by zero
+                const scaleChange = initialPinchDistance > 0 ? newDistance / initialPinchDistance : 1;
                 let newScale = currentScale * scaleChange;
-                newScale = Math.min(Math.max(newScale, MIN_SCALE), MAX_SCALE);
+                newScale = Math.min(Math.max(newScale, CONFIG.MIN_SCALE), CONFIG.MAX_SCALE);
                 
                 // 2. Rotate (Two-finger twist)
                 const angleDelta = newAngle - initialPinchAngle;
-                let newRotation = currentRotation + angleDelta * ROTATION_FACTOR; 
+                let newRotation = currentRotation + angleDelta * CONFIG.ROTATION_FACTOR; 
 
                 console.log('CL_DEBUG: Pinch/Rotate active.');
                 layer.scale = newScale;
@@ -697,8 +871,8 @@ let cl = getCustomilyObject();
                     console.log(`CL_DEBUG: Pan applied. Delta: ${deltaX.toFixed(1)}, ${deltaY.toFixed(1)}`);
                 }
 
-                layer.x += deltaX * TRANSLATION_FACTOR;
-                layer.y += deltaY * TRANSLATION_FACTOR;
+                layer.x += deltaX * CONFIG.TRANSLATION_FACTOR;
+                layer.y += deltaY * CONFIG.TRANSLATION_FACTOR;
                 cl.editor.updateLayer(layer);
 
                 lastTouchX = e.touches[0].clientX;
@@ -715,12 +889,18 @@ let cl = getCustomilyObject();
         });
         
         function getDistance(t1, t2) {
+            if (!t1 || !t2 || typeof t1.clientX !== 'number' || typeof t2.clientX !== 'number') {
+                return 0;
+            }
             const dx = t1.clientX - t2.clientX;
             const dy = t1.clientY - t2.clientY;
             return Math.sqrt(dx * dx + dy * dy);
         }
         
         function getAngle(t1, t2) {
+            if (!t1 || !t2 || typeof t1.clientX !== 'number' || typeof t2.clientX !== 'number') {
+                return 0;
+            }
             const dx = t1.clientX - t2.clientX;
             const dy = t1.clientY - t2.clientY;
             return Math.atan2(dy, dx) * (180 / Math.PI);
@@ -862,8 +1042,13 @@ function setupImageCategory(side, prop) {
             });
         });
 
-        if (selectedItem && parentWrapper.children[selectedItem]) {
-          parentWrapper.children[selectedItem].click();
+        if (selectedItem !== null && selectedItem !== undefined && 
+            parentWrapper && parentWrapper.children && 
+            parentWrapper.children[selectedItem]) {
+          const selectedElement = parentWrapper.children[selectedItem];
+          if (selectedElement && typeof selectedElement.click === 'function') {
+            selectedElement.click();
+          }
         }
     };
 
@@ -916,10 +1101,16 @@ function setupImageCategory(side, prop) {
         if (isPendant) {
             if (state.options.metalIndex !== null && state.options.metalIndex !== undefined) {
                 const metalBtn = document.querySelector(`.customizer-selector-metal-wrapper[data-index="${state.options.metalIndex}"]`);
-                if (metalBtn) metalBtn.click();
+                if (metalBtn && typeof metalBtn.click === 'function') metalBtn.click();
             }
             const imgData = localStorage.getItem(STORAGE_KEY + '_img');
-            if(imgData) { const file = dataURLtoFile(imgData, "restored.png"); handleFile(file); injectFileToInput(file); }
+            if(imgData) { 
+              const file = dataURLtoFile(imgData, "restored.png"); 
+              if (file) {
+                handleFile(file); 
+                injectFileToInput(file); 
+              }
+            }
             currentStep = state.step > 1 ? state.step : 1;
             showStep(currentStep);
             for(let i=1; i < currentStep; i++) enableStepButton(i);
@@ -938,69 +1129,125 @@ function setupImageCategory(side, prop) {
             let rightSubRestored = (state.options.right_sub === null || state.options.right_sub === undefined);
             let topSubRestored = (state.options.top_sub === null || state.options.top_sub === undefined);
             
-            if (!metalRestored) {
+            if (!metalRestored && state.options.metalIndex !== null && state.options.metalIndex !== undefined) {
                 const metalBtn = document.querySelector(`.customizer-selector-metal-wrapper[data-index="${state.options.metalIndex}"]`);
-                if (metalBtn) { if (!metalBtn.classList.contains('selected')) metalBtn.click(); metalRestored = true; }
+                if (metalBtn && typeof metalBtn.click === 'function') { 
+                  if (!metalBtn.classList.contains('selected')) metalBtn.click(); 
+                  metalRestored = true; 
+                }
             }
-            if (!stoneRestored) {
+            if (!stoneRestored && state.options.birthstone) {
                 const stones = document.querySelectorAll('.customizer-selector-stone-wrapper');
                 for (const stone of stones) {
+                  if (!stone) continue;
                   const label = stone.querySelector('.customizer-selector-stone-text-month');
-                  if (label && label.innerText.trim() === state.options.birthstone) { if (!stone.classList.contains('selected')) stone.click(); stoneRestored = true; break; }
+                  if (label && label.innerText && label.innerText.trim() === state.options.birthstone) { 
+                    if (!stone.classList.contains('selected') && typeof stone.click === 'function') {
+                      stone.click(); 
+                    }
+                    stoneRestored = true; 
+                    break; 
+                  }
                 }
             }
-            if (!sizeRestored) {
-                const sizeBtn = document.querySelectorAll(".customizer-selector-standard-size-wrapper[data-value='" + state.options.size + "']")[0];
-                if (sizeBtn) { if (!sizeBtn.classList.contains('selected')) sizeBtn.click(); sizeRestored = true; }
+            if (!sizeRestored && state.options.size) {
+                const sizeBtns = document.querySelectorAll(".customizer-selector-standard-size-wrapper[data-value='" + state.options.size + "']");
+                const sizeBtn = sizeBtns && sizeBtns.length > 0 ? sizeBtns[0] : null;
+                if (sizeBtn && typeof sizeBtn.click === 'function') { 
+                  if (!sizeBtn.classList.contains('selected')) sizeBtn.click(); 
+                  sizeRestored = true; 
+                }
             }
-            if (!leftRestored) {
+            if (!leftRestored && state.options.left) {
                 const items = document.querySelectorAll(`[name="properties[Left Image]"]`);
                 for (const item of items) {
-                  if ((item._value || item.value) === state.options.left) {
-                    item.click();
+                  if (!item) continue;
+                  const itemValue = item._value || item.value;
+                  if (itemValue === state.options.left) {
+                    if (typeof item.click === 'function') item.click();
                     currentOptions.left = state.options.left;
-                    leftRestored = true;  break;
+                    leftRestored = true;  
+                    break;
                   }
                 }                
-                if (!leftSubRestored && state.options.left_sub) {
+                if (!leftSubRestored && state.options.left_sub && state.options.left) {
                     const subItems = document.querySelectorAll(`[name="properties[Left ${state.options.left}]"]`);
                     for (const subItem of subItems) {
-                      if ((subItem._value || subItem.value) === state.options.left_sub) { subItem.click(); currentOptions.left_sub = state.options.left_sub; leftSubRestored = true; break; }
+                      if (!subItem) continue;
+                      const subItemValue = subItem._value || subItem.value;
+                      if (subItemValue === state.options.left_sub) { 
+                        if (typeof subItem.click === 'function') subItem.click(); 
+                        currentOptions.left_sub = state.options.left_sub; 
+                        leftSubRestored = true; 
+                        break; 
+                      }
                     }
                 }
             }
-            if (!rightRestored) {
+            if (!rightRestored && state.options.right) {
                 const items = document.querySelectorAll(`[name="properties[Right Image]"]`);
                 for (const item of items) {
-                  if ((item._value || item.value) === state.options.right) { item.click(); currentOptions.right = state.options.right; rightRestored = true; break; }
+                  if (!item) continue;
+                  const itemValue = item._value || item.value;
+                  if (itemValue === state.options.right) { 
+                    if (typeof item.click === 'function') item.click(); 
+                    currentOptions.right = state.options.right; 
+                    rightRestored = true; 
+                    break; 
+                  }
                 }
-                if (!rightSubRestored && state.options.right_sub) {
+                if (!rightSubRestored && state.options.right_sub && state.options.right) {
                     const subItems = document.querySelectorAll(`[name="properties[Right ${state.options.right}]"]`);
                     for (const subItem of subItems) {
-                      if ((subItem._value || subItem.value) === state.options.right_sub) { subItem.click(); currentOptions.right_sub = state.options.right_sub; rightSubRestored = true; break; }
+                      if (!subItem) continue;
+                      const subItemValue = subItem._value || subItem.value;
+                      if (subItemValue === state.options.right_sub) { 
+                        if (typeof subItem.click === 'function') subItem.click(); 
+                        currentOptions.right_sub = state.options.right_sub; 
+                        rightSubRestored = true; 
+                        break; 
+                      }
                     }
                 }
             }
-            if (!topRestored) {
+            if (!topRestored && state.options.top) {
                 const items = document.querySelectorAll(`[name="properties[Top Image]"]`);
                 for (const item of items) {
-                  if ((item._value || item.value) === state.options.top) { item.click(); currentOptions.top = state.options.top; topRestored = true; break; }
+                  if (!item) continue;
+                  const itemValue = item._value || item.value;
+                  if (itemValue === state.options.top) { 
+                    if (typeof item.click === 'function') item.click(); 
+                    currentOptions.top = state.options.top; 
+                    topRestored = true; 
+                    break; 
+                  }
                 }
-                if (!topSubRestored && state.options.top_sub) {
+                if (!topSubRestored && state.options.top_sub && state.options.top) {
                     const subItems = document.querySelectorAll(`[name="properties[Top ${state.options.top}]"]`);
                     for (const subItem of subItems) {
-                      if ((subItem._value || subItem.value) === state.options.top_sub) { subItem.click(); currentOptions.top_sub = state.options.top_sub; topSubRestored = true; break; }
+                      if (!subItem) continue;
+                      const subItemValue = subItem._value || subItem.value;
+                      if (subItemValue === state.options.top_sub) { 
+                        if (typeof subItem.click === 'function') subItem.click(); 
+                        currentOptions.top_sub = state.options.top_sub; 
+                        topSubRestored = true; 
+                        break; 
+                      }
                     }
                 }
             }
-            if ((metalRestored && stoneRestored && sizeRestored && leftRestored && rightRestored && leftSubRestored && rightSubRestored && topRestored && topSubRestored) || attempts >= 50) {
+            if ((metalRestored && stoneRestored && sizeRestored && leftRestored && rightRestored && leftSubRestored && rightSubRestored && topRestored && topSubRestored) || attempts >= CONFIG.MAX_RETRY_ATTEMPTS) {
                 clearInterval(restoreInterval);
-                if (state.step && state.step > 1) { currentStep = parseInt(state.step); } else { currentStep = 1; }
+                if (state.step && state.step > 1) { 
+                  currentStep = parseInt(state.step) || 1; 
+                } else { 
+                  currentStep = 1; 
+                }
                 showStep(currentStep);
                 for(let i=1; i < currentStep; i++) enableStepButton(i);
                 setTimeout(() => { isRestoring = false; }, 500);
             }
-            }, 100);
+            }, CONFIG.RETRY_INTERVAL);
         }
       } catch (e) { console.error("Restore Error:", e); isRestoring = false; }
     };
@@ -1016,20 +1263,33 @@ function setupImageCategory(side, prop) {
          if (metalWizard && metals.length > 0) {
             let html = "";
             metals.forEach((metal, index) => {
+              if (!metal || !metal._value) return;
               let metalImg = document.querySelector(`[alt="${metal._value}"]`);
-              let price = metalImg.alt.split("|")[1] || 0;
+              if (!metalImg || !metalImg.alt) return;
+              const altParts = metalImg.alt.split("|");
+              let price = altParts[1] || '0';
               let isSelected = metal.checked ? "selected" : "";
               if (isSelected && !currentOptions.metal) {
-                  currentOptions.metal = { type: metalImg.alt.split("|")[0], price: parseFloat(price) * 100, index: index };
+                  const parsedPrice = parseFloat(price);
+                  const safePrice = isNaN(parsedPrice) ? 0 : parsedPrice * 100;
+                  currentOptions.metal = { 
+                    type: altParts[0] || '', 
+                    price: safePrice, 
+                    index: index 
+                  };
                   setPriceLabel();
                   saveProgress("Metal");
                   // metal.click();
               }
-              html += `<span class="customizer-selector-metal-wrapper ${isSelected}" style="border: 1.5px solid transparent;" data-price=${price} data-type='${metalImg.alt.split("|")[0]}' data-index="${index}">
+              const metalType = metalImg.alt ? metalImg.alt.split("|")[0] : '';
+              const safePrice = price && price !== '0' ? price : '0';
+              const safePriceStr = safePrice !== '0' ? safePrice : '0';
+              const priceDisplay = safePriceStr !== '0' ? ("From" + safePriceStr) : " ";
+              html += `<span class="customizer-selector-metal-wrapper ${isSelected}" style="border: 1.5px solid transparent;" data-price="${safePriceStr}" data-type='${metalType}' data-index="${index}">
                           <span class="customizer-selector-standard-size-label">
-                            ${metalImg.outerHTML}<span class="customizer-selector-standard-size-label-label">${metalImg.alt.split("|")[0]}</span>
+                            ${metalImg.outerHTML}<span class="customizer-selector-standard-size-label-label">${metalType}</span>
                           </span>
-                          <span class="customizer-selector-standard-size-price"><span class="customizer-selector-standard-size-price-price">${price !== 0 ? ("From" + price) : " "}</span></span>
+                          <span class="customizer-selector-standard-size-price"><span class="customizer-selector-standard-size-price-price">${priceDisplay}</span></span>
                         </span>`;
             });
             metalWizard.innerHTML = html;
@@ -1039,16 +1299,34 @@ function setupImageCategory(side, prop) {
                 metalNode.classList.add('selected');
                 const idx = metalNode.getAttribute('data-index');
                 if (currentOptions.metal?.type !== metalNode.dataset.type) {
-                    currentOptions.metal = { type: metalNode.dataset.type, price: parseFloat(metalNode.dataset.price.replace('$', '')) * 100, index: idx };
+                    const priceStr = (metalNode.dataset.price || '0').replace('$', '').replace('From', '');
+                    const parsedPrice = parseFloat(priceStr);
+                    const safePrice = isNaN(parsedPrice) ? 0 : parsedPrice * 100;
+                    currentOptions.metal = { 
+                      type: metalNode.dataset.type || '', 
+                      price: safePrice, 
+                      index: idx 
+                    };
                     saveProgress("Metal");
                     setPriceLabel();
-                    metals[i].click();
+                    if (metals[i]) metals[i].click();
                 }
                 enableStepButton(1); metals[i].click();
                 const position = Number.parseInt(idx);
-                const variantSelects = document.querySelectorAll("variant-selects fieldset")[1];
-                console.log('Variant Selects:', variantSelects);
-                if(variantSelects) { const vars = variantSelects.querySelectorAll("label"); let count = 0; for (const v of vars) { if (count++ === position) v.click(); } }
+                if (!isNaN(position)) {
+                  const variantSelects = document.querySelectorAll("variant-selects fieldset");
+                  if (variantSelects && variantSelects.length > 1 && variantSelects[1]) {
+                    const vars = variantSelects[1].querySelectorAll("label");
+                    let count = 0;
+                    for (const v of vars) {
+                      if (count === position && v && typeof v.click === 'function') {
+                        v.click();
+                        break;
+                      }
+                      count++;
+                    }
+                  }
+                }
               });
             });
          }
@@ -1058,20 +1336,26 @@ function setupImageCategory(side, prop) {
          if (birthstoneWizard && birthstones.length > 0) {
            let html = "";
            birthstones.forEach(stone => {
+             if (!stone || !stone._value) return;
              let stoneImg = document.querySelector(`[alt="${stone._value}"]`);
+             if (!stoneImg) return;
              let isSelected = stone.checked ? "selected" : "";
-             if (isSelected && !currentOptions.birthstone) {
-                 currentOptions.birthstone = stone._value.split("|")[1];
+             const stoneParts = stone._value.split("|");
+             if (isSelected && !currentOptions.birthstone && stoneParts.length > 1) {
+                 currentOptions.birthstone = stoneParts[1];
                  setPriceLabel();
                  saveProgress("Birthstone");
                 //  stone.click();
              }
+             const label = stoneParts[0] || '';
+             const month = stoneParts[1] || '';
+             const price = stoneParts[2] || '';
              html += `<span class="customizer-selector-stone-wrapper ${isSelected}">
                          ${stoneImg.outerHTML}
                          <span class="customizer-selector-stone-text">
-                           <span class="customizer-selector-stone-text-label">${stone._value.split("|")[0]}</span>
-                           <span class="customizer-selector-stone-text-month">${stone._value.split("|")[1]}</span>
-                           <span class="customizer-selector-stone-text-price">${stone._value.split("|")[2]}</span>
+                           <span class="customizer-selector-stone-text-label">${label}</span>
+                           <span class="customizer-selector-stone-text-month">${month}</span>
+                           <span class="customizer-selector-stone-text-price">${price}</span>
                          </span>
                        </span>`;
            });
@@ -1094,24 +1378,29 @@ function setupImageCategory(side, prop) {
         if (protectionsWizard && protections.length > 0) {
           let html = "";
           protections.forEach(protection => {
+            if (!protection || !protection._value) return;
             let isSelected = protection.checked ? "selected" : "";
-            if (isSelected && !currentOptions.protection) {
-                currentOptions.protection = protection._value.split("|")[0];
+            const protectionParts = protection._value.split("|");
+            if (isSelected && !currentOptions.protection && protectionParts.length > 0) {
+                currentOptions.protection = protectionParts[0];
                 setPriceLabel();
                 saveProgress("Protection");
-                protection.click();
+                if (protection.click) protection.click();
             }
+            const label = protectionParts[0] || '';
+            const value = protectionParts[1] || '';
+            const control = protectionParts[2] || '';
             html += `<div class="customizer-wizard-finalize-right-item ${isSelected}">
               <div class="customizer-wizard-finalize-right-item-text">
                 <div class="customizer-wizard-finalize-right-item-text-label">
-                  ${protection._value.split("|")[0]}
+                  ${label}
                 </div>
                 <div class="customizer-wizard-finalize-right-item-text-value">
-                  ${protection._value.split("|")[1]}
+                  ${value}
                 </div>
               </div>
               <div class="customizer-wizard-finalize-right-item-control">
-                ${protection._value.split("|")[2]}
+                ${control}
               </div>
             </div>`;
           });
@@ -1195,18 +1484,27 @@ function setupImageCategory(side, prop) {
         if(metalW && metals.length > 0 && metalW.children.length === 0) {
              let html = "";
              metals.forEach((m, i) => {
+                 if (!m || !m._value) return;
                  let img = document.querySelector(`[alt="${m._value}"]`);
-                 let price = img.alt.split("|")[1] || 0;
+                 if (!img || !img.alt) return;
+                 const altParts = img.alt.split("|");
+                 let price = altParts[1] || '0';
                  let isSelected = m.checked ? "selected" : "";
                  if(isSelected && !currentOptions.metal) {
-                     currentOptions.metal = { type: img.alt.split("|")[0], price: parseFloat(price)*100, index: i };
+                     const metalType = img.alt ? img.alt.split("|")[0] : '';
+                     const parsedPrice = parseFloat(price || '0');
+                     const safePrice = isNaN(parsedPrice) ? 0 : parsedPrice * 100;
+                     currentOptions.metal = { type: metalType, price: safePrice, index: i };
                      saveProgress();
-                     m.click();
-                     document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="1"]').classList.remove('disabled');
+                     if (m) m.click();
+                     const btn = document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="1"]');
+                     if (btn) btn.classList.remove('disabled');
                  }
-                 html += `<div class="customizer-selector-metal-wrapper ${isSelected}" data-type="${img.alt.split('|')[0]}" data-index="${i}" data-price="${price}">
-                            <div class="customizer-selector-standard-size-label">${img.outerHTML}<span class="customizer-selector-standard-size-label-label">${img.alt.split('|')[0]}</span></div>
-                            <span class="customizer-selector-standard-size-price-price">${price!=0?'From'+price:''}</span>
+                 const metalType = img.alt ? img.alt.split('|')[0] : '';
+                 const safePrice = price && price !== '0' ? price : '0';
+                 html += `<div class="customizer-selector-metal-wrapper ${isSelected}" data-type="${metalType}" data-index="${i}" data-price="${safePrice}">
+                            <div class="customizer-selector-standard-size-label">${img.outerHTML}<span class="customizer-selector-standard-size-label-label">${metalType}</span></div>
+                            <span class="customizer-selector-standard-size-price-price">${safePrice !== '0' ? 'From' + safePrice : ''}</span>
                           </div>`;
              });
              metalW.innerHTML = html;
@@ -1215,11 +1513,19 @@ function setupImageCategory(side, prop) {
                  node.addEventListener('click', () => {
                      metalW.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
                      node.classList.add('selected');
-                     currentOptions.metal = { type: node.dataset.type, price: parseFloat(node.dataset.price)*100, index: node.dataset.index };
+                     const priceStr = (node.dataset.price || '0').replace('From', '');
+                     const parsedPrice = parseFloat(priceStr);
+                     const safePrice = isNaN(parsedPrice) ? 0 : parsedPrice * 100;
+                     currentOptions.metal = { 
+                       type: node.dataset.type || '', 
+                       price: safePrice, 
+                       index: node.dataset.index 
+                     };
                      syncEngravingColor(node.dataset.type);
-                     metals[i].click();
+                     if (metals[i]) metals[i].click();
                      saveProgress();
-                     document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="1"]').classList.remove('disabled');
+                     const btn = document.querySelector('.customizer-wizard-right-buttons[data-customizer-step="1"]');
+                     if (btn) btn.classList.remove('disabled');
                  });
              });
 
@@ -1267,7 +1573,10 @@ function setupImageCategory(side, prop) {
                 const val = e.target.value;
                 const hidden = document.querySelector('[name="properties[Reverse Text]"]');
                 if(hidden) { hidden.value = val; hidden.dispatchEvent(new Event('input', {bubbles:true})); }
-                txtInput.parentElement.querySelector('.customizer-char-count').innerText = `${val.length}/20`;
+                const charCountEl = txtInput.parentElement?.querySelector('.customizer-char-count');
+                if (charCountEl) {
+                  charCountEl.innerText = `${val.length}/${CONFIG.MAX_TEXT_LENGTH}`;
+                }
                 currentOptions.pendantText = val;
                 saveProgress();
              });
@@ -1291,7 +1600,7 @@ function setupImageCategory(side, prop) {
 // MODIFIED END
              restoreProgress();
         } else {
-             setTimeout(initPendantLogic, 500);
+             setTimeout(initPendantLogic, CONFIG.RETRY_INTERVAL * 5);
         }
     };
 
@@ -1310,7 +1619,7 @@ function setupImageCategory(side, prop) {
            const loadingOverlay = document.getElementById('customizer-loading-overlay');
            if (loadingOverlay) loadingOverlay.style.display = 'none';
         } else {
-           setTimeout(loadCustomilyElements, 1000);
+           setTimeout(loadCustomilyElements, CONFIG.RETRY_INTERVAL * 10);
         }
     };
 
@@ -1431,7 +1740,10 @@ function setupImageCategory(side, prop) {
 
     loadCustomilyElements();
     
-    setTimeout(() => { const loadingOverlay = document.getElementById('customizer-loading-overlay'); if (loadingOverlay) loadingOverlay.style.display = 'none'; }, 6000);
+    setTimeout(() => { 
+      const loadingOverlay = document.getElementById('customizer-loading-overlay'); 
+      if (loadingOverlay) loadingOverlay.style.display = 'none'; 
+    }, CONFIG.LOADING_TIMEOUT);
 
     function showCartLoadingUI() {
         const d = document.createElement('div');
